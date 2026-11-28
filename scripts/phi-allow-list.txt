@@ -22,9 +22,3 @@ EMAILDOMAIN example.org
 EMAILDOMAIN example.net
 EMAILDOMAIN example.test
 
-# --- Our own contact domain ---
-# `package.json`'s `author` field carries hello@cosyte.com, and the scan reads the whole repository.
-# The floor allows email domains only, not single addresses, so the domain is declared, as hl7, fhir,
-# mllp and astm declare it. KNOW WHAT THIS COSTS: an address at this domain anywhere in the tree now
-# passes the email floor; no patient data belongs at an address of ours.
-EMAILDOMAIN cosyte.com

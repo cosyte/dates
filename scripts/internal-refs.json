@@ -1,6 +1,6 @@
 {
   "$comment": [
-    "The axes of the shared internal-reference gate (@cosyte/script-utils, `cosyte-internal-refs`, ST34) for this repository: no item identifiers, phase or wave words, ADR numbers, internal paths or traceability markers on what a consumer reads (the README, LICENSE, docs-content/, the npm description and keywords, and the doc comments in src/ that compile into dist/index.d.ts).",
+    "The axes of the shared internal-reference gate (@cosyte/script-utils, `cosyte-internal-refs`) for this repository: no item identifiers, phase or wave words, decision record numbers, internal paths or traceability markers on what a consumer reads (the README, TRADEMARKS.md, LICENSE, docs-content/, the npm description and keywords, and the doc comments and string literals in src/: the comments compile into dist/index.d.ts, and the strings reach a caller as error and issue text).",
     "accountedTarballFiles: CHANGELOG.md is written by the release from the changesets, which the shared release tooling already refuses when they carry internal identifiers; dist is untracked build output whose source is gated by the doc-comment pass.",
     "The extra samples are date and time forms a reader of these docs needs, so an engine release that widened a rule into the WORD-N shape reds here instead of deleting them from the documentation. Samples add to the engine floor; nothing here can remove one."
   ],
@@ -58,6 +58,7 @@
   ],
   "surfacePaths": [
     "README.md",
+    "TRADEMARKS.md",
     "LICENSE",
     "docs-content"
   ],
@@ -66,6 +67,13 @@
     "dist"
   ],
   "sourceDocComments": {
+    "enabled": true,
+    "paths": [
+      "src/*.ts",
+      "src/**/*.ts"
+    ]
+  },
+  "sourceStringLiterals": {
     "enabled": true,
     "paths": [
       "src/*.ts",

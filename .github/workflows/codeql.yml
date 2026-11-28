@@ -11,7 +11,7 @@ name: CodeQL
 # `.github/CI.md` recorded the same three under "the org reusables this repo does NOT call
 # yet" before this file existed.
 #
-# A PUBLISHED REFERENCE, NOT `@main` (ST37), like every caller here. `@main` is a branch, so it
+# A PUBLISHED REFERENCE, NOT `@main`, like every caller here. `@main` is a branch, so it
 # delivers every later change made in `cosyte/.github` on that repository's clock rather than this
 # one's, reviewed by nobody here. The reference below is an immutable release that names one
 # commit and never names another, so nothing reaches this repo until this line is edited, and

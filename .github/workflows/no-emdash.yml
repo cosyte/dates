@@ -1,7 +1,7 @@
 name: Em-dash gate
 
-# The brand rule (knowledgebase 06-brand/voice-and-tone.md) bans the em dash (U+2014) and the en
-# dash (U+2013) across every Cosyte surface, commit messages included. This gate keeps both out of
+# We write no em dash (U+2014) and no en dash (U+2013) on any Cosyte surface, commit messages
+# included. This gate keeps both out of
 # the tracked files and out of the text a squash merge composes. A green run on a clean tree proves
 # nothing on its own, which is why the script it calls refuses to print OK from a scan that did not
 # read everything.
@@ -21,7 +21,7 @@ name: Em-dash gate
 # bump on text nobody here wrote. It still goes red on such a body, so edit the dash out before
 # merging: a squash merge makes the body part of the commit on main.
 #
-# The gate is the shared one (ST34): `pnpm check:no-emdash` runs `cosyte-no-emdash` from
+# The gate is the shared one: `pnpm check:no-emdash` runs `cosyte-no-emdash` from
 # @cosyte/script-utils, which matches both dashes in every encoded form, in tracked files and in
 # their names, so each job installs from the committed lockfile before it scans. Run it locally with
 # `pnpm check:no-emdash`, and check PR text with `pnpm check:no-emdash --stdin pr < body.md`.
