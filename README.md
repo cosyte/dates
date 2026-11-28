@@ -35,9 +35,10 @@ nobody has their date library chosen for them.
 
 **The 0.1 line. The public API is settled and safe to depend on.** The exported
 functions, the shape of `DateParts`, the issue codes, and the error classes are
-what this package intends to keep. While the version is below 1.0.0, a breaking
-change to any of them ships in a new minor version, never a patch, and the
-changelog says what broke and what to do instead.
+what this package intends to keep. Every release is a patch, so a breaking
+change to any of them can ship in a patch: pin an exact version, and read the
+changelog before you move to a new one. An entry that needs an edit from you has
+a paragraph that opens "What a caller must change:" and says what to edit.
 
 Not covered on the 0.1 line, and named so the boundary is not a surprise:
 
@@ -56,7 +57,7 @@ Not covered on the 0.1 line, and named so the boundary is not a surprise:
 ## Install
 
 ```sh
-pnpm add @cosyte/dates
+pnpm add --save-exact @cosyte/dates
 ```
 
 Node.js 22 or later, tested on 22, 24, and 26. ESM only: this package ships no
