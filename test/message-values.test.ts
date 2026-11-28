@@ -228,4 +228,68 @@ describe("no message quotes a value it was handed", () => {
       getModelIdentifiers: () => [],
     });
   });
+
+  // The message for each code is fixed text: the component, its rule, and the range the contract
+  // gives it, so the whole string is the expectation.
+  it.each([
+    [
+      "a month that is NaN",
+      { year: 1987, month: Number.NaN },
+      "month",
+      "month must be a finite number, not NaN or an infinity",
+    ],
+    [
+      "a month that is not whole",
+      { year: 1987, month: 6.375 },
+      "month",
+      "month must be a whole number",
+    ],
+    [
+      "a month out of range",
+      { year: 1987, month: 77 },
+      "month",
+      "month must be an integer in 1 to 12 (spec-native, January is 1, not 0)",
+    ],
+    [
+      "a day out of range",
+      { year: 1987, month: 6, day: 83 },
+      "day",
+      "day must be an integer in 1 to 31",
+    ],
+    [
+      "a year that is not four digits",
+      { year: 87 },
+      "year",
+      "year must be a four-digit year in 1000 to 9999. This package applies no century window and never interprets a two-digit year",
+    ],
+  ])("%s has its fixed message", (_name, value, component, message) => {
+    const result = validateParts(value);
+    expect(result.valid).toBe(false);
+    if (result.valid) return;
+    expect(result.issues.find((issue) => issue.component === component)?.message).toBe(message);
+  });
+
+  it("names a number passed in place of the parts by its kind", () => {
+    const result = validateParts(19870604);
+    expect(result.valid ? "" : result.issues[0]?.message).toBe(
+      "a date-parts value must be an object carrying the components the contract names; received a number",
+    );
+  });
+
+  it("does not report the last day of a month as a day that does not exist", () => {
+    // Invalid for its hour, so the calendar check runs on the issue path, on the last day of each
+    // month length.
+    for (const [month, day] of [
+      [4, 30],
+      [5, 31],
+      [2, 28],
+    ] as const) {
+      const result = validateParts({ year: 1987, month, day, hour: 47 });
+      expect(result.valid ? [] : result.issues.map((issue) => issue.code)).toEqual([
+        "out-of-range",
+      ]);
+    }
+    const leap = validateParts({ year: 1988, month: 2, day: 29, hour: 47 });
+    expect(leap.valid ? [] : leap.issues.map((issue) => issue.code)).toEqual(["out-of-range"]);
+  });
 });

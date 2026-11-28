@@ -395,6 +395,9 @@ describe("validateParts, a component of the wrong type", () => {
     ["an array", [5]],
     ["an object", { value: 5 }],
     ["a function", (): number => 5],
+    ["a string", "5"],
+    ["a boolean", true],
+    ["null", null],
   ])("names %s by its kind, never by its contents", (kind, month) => {
     const issue = issueFor({ year: 1988, month }, "month");
     expect(issue.code).toBe("not-a-number");
