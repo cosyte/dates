@@ -136,10 +136,10 @@ package does about that:
   daylight-saving transition, no rounding a sub-second value to make it fit.
   Each of those raises a named error instead.
 - **No diagnostic quotes the value.** A message names the component at fault,
-  the rule it broke, and the range the contract gives it (`month must be an
-integer in 1 to 12 ...`), never what the value said: not the component, not
-  the day, the month, or the year of a date that does not exist, and not the
-  local time an `AmbiguousLocalTimeError` refuses. An `AmbiguousLocalTimeError`
+  the rule it broke, and the range the contract gives it, as in
+  `month must be an integer in 1 to 12 ...`, never what the value said: not the
+  component, not the day, the month, or the year of a date that does not exist,
+  and not the local time an `AmbiguousLocalTimeError` refuses. An `AmbiguousLocalTimeError`
   names the zone you passed, and an unknown `timeZone` option is quoted back,
   since both are your own configuration.
 
