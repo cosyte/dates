@@ -1,10 +1,28 @@
+import { readFileSync } from "node:fs";
+
 import { cosyteVitest } from "@cosyte/vitest-config";
 
-// The shared Cosyte test setup (@cosyte/vitest-config): v8 coverage over `src/`. This repository
-// gates every metric at 100 on top of the shared 90. A threshold only rises: a line no input can
-// reach carries an inline `v8 ignore` comment naming its reason, never a lowered number here.
+/** The coverage floor in `quality-floor.json`, for every metric. */
+interface CoverageFloor {
+  readonly lines: number;
+  readonly branches: number;
+  readonly functions: number;
+  readonly statements: number;
+}
+
+// `quality-floor.json` is the one place the coverage numbers are written, so the gate here reads
+// them rather than keeping a second copy that could disagree. A floor only rises
+// (`pnpm quality:raise`): a line no input can reach carries an inline `v8 ignore` comment naming
+// its reason, never a lowered number there.
+const qualityFloor = JSON.parse(
+  readFileSync(new URL("quality-floor.json", import.meta.url), "utf8"),
+) as { readonly packages: { readonly ".": { readonly coverage: CoverageFloor } } };
+const { lines, branches, functions, statements } = qualityFloor.packages["."].coverage;
+
+// The shared Cosyte test setup (@cosyte/vitest-config): v8 coverage over `src/`, gated at the
+// floor on top of the shared 90.
 export default cosyteVitest({
-  coverageThresholds: { lines: 100, branches: 100, functions: 100, statements: 100 },
+  coverageThresholds: { lines, branches, functions, statements },
   test: {
     environment: "node",
     include: ["test/**/*.test.ts"],

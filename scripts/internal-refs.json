@@ -56,35 +56,19 @@
     "CCDA-R\\d(?:\\.\\d)?",
     "ASTM-E\\d+"
   ],
-  "surfacePaths": [
-    "README.md",
-    "TRADEMARKS.md",
-    "LICENSE",
-    "docs-content"
-  ],
-  "accountedTarballFiles": [
-    "CHANGELOG.md",
-    "dist"
-  ],
+  "surfacePaths": ["README.md", "TRADEMARKS.md", "LICENSE", "docs-content"],
+  "accountedTarballFiles": ["CHANGELOG.md", "dist"],
   "sourceDocComments": {
     "enabled": true,
-    "paths": [
-      "src/*.ts",
-      "src/**/*.ts"
-    ]
+    "paths": ["src/*.ts", "src/**/*.ts"]
   },
   "sourceStringLiterals": {
     "enabled": true,
-    "paths": [
-      "src/*.ts",
-      "src/**/*.ts"
-    ]
+    "paths": ["src/*.ts", "src/**/*.ts"]
   },
   "extraSamples": {
     "internal-identifier": {
-      "positives": [
-        "Item HL7-N is done, and CCDA-P7 with it"
-      ],
+      "positives": ["Item HL7-N is done, and CCDA-P7 with it"],
       "negatives": [
         "ISO-8601 dates and RFC-3339 timestamps, the HL7 v2 DTM and TS types, PID-7 date of birth, OBR-7 observation time, HL7-V2 and FHIR-R4, the IANA zone America/New_York, an offset written UTC-05:00 or +05:30, a year of 1988 and a date of 1988-05-07"
       ]
@@ -98,36 +82,22 @@
       ]
     },
     "adr-reference": {
-      "positives": [
-        "Decided in ADR 0015 and restated in ADR-0021"
-      ],
-      "negatives": [
-        "A year such as 2024 alone is a value, not a decision record"
-      ]
+      "positives": ["Decided in ADR 0015 and restated in ADR-0021"],
+      "negatives": ["A year such as 2024 alone is a value, not a decision record"]
     },
     "internal-jargon": {
-      "positives": [
-        "This slice adds the helper and the final slice removes it"
-      ],
-      "negatives": [
-        "text.slice(0, 4) and value.slice(5, 7) are TypeScript"
-      ]
+      "positives": ["This slice adds the helper and the final slice removes it"],
+      "negatives": ["text.slice(0, 4) and value.slice(5, 7) are TypeScript"]
     },
     "internal-repo-path": {
-      "positives": [
-        "Roadmap operations/roadmaps/dates.md and documentation/decisions/0015-x.md"
-      ],
+      "positives": ["Roadmap operations/roadmaps/dates.md and documentation/decisions/0015-x.md"],
       "negatives": [
         "Conversion is documented in the README, and documentation for the API is generated"
       ]
     },
     "traceability-marker": {
-      "positives": [
-        "Repeating [S-DTM], and Open-question #12 resolves the direction"
-      ],
-      "negatives": [
-        "A character range like [S-Z], and open questions about the feed"
-      ]
+      "positives": ["Repeating [S-DTM], and Open-question #12 resolves the direction"],
+      "negatives": ["A character range like [S-Z], and open questions about the feed"]
     }
   }
 }

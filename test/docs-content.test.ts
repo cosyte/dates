@@ -9,9 +9,9 @@ import { docSnippetSuite, extractRunnableSnippets } from "@cosyte/vitest-config/
 
 import * as api from "../src/index.js";
 import { toISO, validateParts } from "../src/index.js";
-import { distEntry, packageRoot as root } from "./support/paths.js";
-import { fencedBlock, readReadme, section } from "./support/readme.js";
-import { READS_BUILD } from "./support/runtime.js";
+import { distEntry, packageRoot as root } from "./_helpers/paths.js";
+import { fencedBlock, readReadme, section } from "./_helpers/readme.js";
+import { READS_BUILD } from "./_helpers/runtime.js";
 
 /**
  * The docs.cosyte.com pages in `docs-content/`, held to the code they describe.
@@ -62,7 +62,7 @@ const shortName = (path: string): string => path.slice(docsDir.length + 1);
  */
 const suiteOptions = { files: pages, every: true, resolve };
 // The samples run against the build, so not under Deno, where there is none (see
-// `support/runtime.ts`); they still compile against the types below.
+// `_helpers/runtime.ts`); they still compile against the types below.
 if (READS_BUILD) docSnippetSuite(suiteOptions);
 
 /** One fenced block of a page: its language, the words after it, its body, and its line. */

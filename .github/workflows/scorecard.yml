@@ -31,8 +31,9 @@ jobs:
     # A called workflow can only DOWNGRADE the caller's token, never escalate it, so the
     # caller has to grant everything the reusable declares. All three are required.
     permissions:
-      contents: read # required to RESOLVE the reusable; omit it and the job gets
-        # contents:none and startup-fails before any step runs
+      # contents: required to RESOLVE the reusable; omit it and the job gets contents:none and
+      # startup-fails before any step runs
+      contents: read
       security-events: write # upload the SARIF to the Security tab
       id-token: write # the OIDC token the publish path uses
     uses: cosyte/.github/.github/workflows/scorecard.yml@c0db8d8e5927269820de4401b3b5ad6141854b76 # workflows-2026-11-08-c0db8d8e5927

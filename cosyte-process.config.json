@@ -3,14 +3,6 @@
     "globs": ["src/**/*.ts", "test/**/*.ts", "scripts/**/*.ts", "examples/**/*.ts", "*.config.ts"]
   },
   "format": {
-    "globs": [
-      "src/**/*.ts",
-      "test/**/*.ts",
-      "scripts/**/*.{ts,mjs}",
-      "bench/**/*.{mjs,mts}",
-      "examples/**/*.{ts,md}",
-      "docs-content/**/*.{md,json}",
-      "*.{ts,json,md,yml}"
-    ]
+    "globs": ["**/*.{js,mjs,cjs,mts,ts,json,md,yml,yaml}"]
   }
 }

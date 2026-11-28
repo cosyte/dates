@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { runBuiltPackageScript } from "./support/run.js";
-import { READS_BUILD } from "./support/runtime.js";
+import { runBuiltPackageScript } from "./_helpers/run.js";
+import { READS_BUILD } from "./_helpers/runtime.js";
 
 // Criterion: the same conversion, taking no explicit zone argument, produces identical results
 // under two different host TZ settings. `convert.test.ts` changes the zone inside one process;
 // this file starts two processes under two `TZ` values and runs the BUILT package in each, so it
 // is apart from the suite StrykerJS runs (see `vitest.mutation.config.ts`). Under Deno it is
-// skipped: there is no build to run (see `support/runtime.ts`).
+// skipped: there is no build to run (see `_helpers/runtime.ts`).
 describe("the host time zone changes nothing, across processes", () => {
   it.skipIf(!READS_BUILD)(
     "produces identical results across two processes started under different TZ values",
