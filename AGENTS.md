@@ -55,6 +55,9 @@ pnpm check:no-internal-refs
 
 - `pnpm quality:check` reads the coverage report, so run it after `pnpm test:coverage`.
 - `actionlint` is not installed by `pnpm install`; CI installs a pinned release of it.
+- `release/public-api.json` records the export surface of the built declarations, and `pnpm test`
+  fails when a fresh build differs from it. After a change to an export that you intend, run
+  `pnpm build`, then `pnpm api-surface --write`, and review the diff.
 - `check:docs-reference` fails when `docs-content/api/` differs from what the TSDoc in `src/`
   generates: run `pnpm docs:reference` and commit the pages it writes.
 - `pnpm test:tz` sets `TZ` in POSIX shell syntax. On Windows, run `pnpm test` once with `TZ=UTC`
