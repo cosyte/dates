@@ -173,6 +173,16 @@ jobs:
       - name: The process wiring is the shared one
         if: ${{ matrix.os == 'ubuntu-latest' }}
         run: pnpm run check:process
+      # The docs.cosyte.com pages: their structure and front matter, and every sample's print
+      # (cosyte-docs-content.config.json makes that rule fail rather than report).
+      - name: The docs-content pages follow the docs structure
+        if: ${{ matrix.os == 'ubuntu-latest' }}
+        run: pnpm run check:docs-content
+      # docs-content/api/ is generated from the TSDoc in src/, so a change to an export or its doc
+      # comment that was not regenerated with `pnpm docs:reference` fails here.
+      - name: The API reference matches the source
+        if: ${{ matrix.os == 'ubuntu-latest' }}
+        run: pnpm run check:docs-reference
 
   # THE TEST SUITE UNDER BUN AND UNDER DENO, the steps of the shared CI's `bun` and `deno` jobs (its
   # `run-bun` and `run-deno` inputs). Each installs with pnpm from the committed lockfile, as

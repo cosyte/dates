@@ -65,6 +65,9 @@
     "check:claude-card": "cosyte-claude-card",
     "check:catalog": "cosyte-catalog",
     "check:process": "cosyte-process check",
+    "check:docs-content": "cosyte-docs-content",
+    "check:docs-reference": "cosyte-docs-reference --check",
+    "docs:reference": "cosyte-docs-reference",
     "lint": "cosyte-process lint",
     "format": "cosyte-process format",
     "format:check": "cosyte-process format --check",
@@ -88,7 +91,7 @@
     "pack:docs": "cosyte-process pack-docs",
     "check:no-emdash": "cosyte-no-emdash",
     "check:no-internal-refs": "cosyte-internal-refs",
-    "version": "changeset version && cosyte-process format",
+    "version": "changeset version && cosyte-docs-reference && cosyte-process format",
     "release": "changeset publish",
     "prepublishOnly": "pnpm clean && pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm attw",
     "prepare": "command -v simple-git-hooks >/dev/null 2>&1 && simple-git-hooks 1>&2 || true"
