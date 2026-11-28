@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
 
-import type { ZoneOptions } from "../src/index.js";
 import {
   AmbiguousLocalTimeError,
   DatePartsError,
@@ -13,6 +12,7 @@ import {
   toTemporal,
   toZonedDateTime,
   validateParts,
+  type ZoneOptions,
 } from "../src/index.js";
 
 const MAY_SEVENTH = { year: 1988, month: 5, day: 7 } as const;

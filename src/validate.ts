@@ -1,13 +1,13 @@
 import { DatePartsError } from "./errors.js";
 import { fractionIssue, nanosecondsOf } from "./fraction.js";
-import { PRECISION_LADDER } from "./types.js";
-import type {
-  DateParts,
-  InvalidPartsResult,
-  PartName,
-  Precision,
-  ValidationIssue,
-  ValidationResult,
+import {
+  PRECISION_LADDER,
+  type DateParts,
+  type InvalidPartsResult,
+  type PartName,
+  type Precision,
+  type ValidationIssue,
+  type ValidationResult,
 } from "./types.js";
 
 type IntegerPart = Exclude<PartName, "fraction">;
@@ -58,8 +58,19 @@ function describe(value: unknown): string {
   return "an object";
 }
 
-function invalid(issues: readonly ValidationIssue[]): InvalidPartsResult {
-  return { valid: false, issues };
+/**
+ * The issues a value produced, each one and the list frozen, so a result or an error handed to a
+ * caller cannot be changed under anyone else who holds it.
+ *
+ * @internal
+ */
+export function frozenIssues(issues: ValidationIssue[]): readonly ValidationIssue[] {
+  for (const issue of issues) Object.freeze(issue);
+  return Object.freeze(issues);
+}
+
+function invalid(issues: ValidationIssue[]): InvalidPartsResult {
+  return Object.freeze({ valid: false, issues: frozenIssues(issues) });
 }
 
 /**
@@ -329,11 +340,12 @@ export function inspectParts(value: unknown): number | ValidationIssue[] {
 export function validateParts(value: unknown): ValidationResult {
   const outcome = inspectParts(value);
   if (typeof outcome !== "number") return invalid(outcome);
-  return {
+  // Frozen, like every result this package returns, so the parts can be shared without a copy.
+  return Object.freeze({
     valid: true,
-    parts: heldParts(outcome),
+    parts: Object.freeze(heldParts(outcome)),
     precision: PRECISION_LADDER[outcome] as Precision,
-  };
+  });
 }
 
 /**

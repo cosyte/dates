@@ -16,14 +16,18 @@ returned in place of a refusal. [Troubleshooting](./troubleshooting.md) says wha
 The four named classes are exported and extend `Error`, so `instanceof` works on each. The other two
 are the JavaScript built-ins.
 
-| Error                     | Thrown by                                              | Carries     |
-| ------------------------- | ------------------------------------------------------ | ----------- |
-| `DatePartsError`          | `assertValidParts`, `precisionOf`, and every converter | `issues`    |
-| `PrecisionError`          | `toTemporal`, `toZonedDateTime`, `toInstant`           | `precision` |
-| `MissingZoneError`        | `toZonedDateTime`, `toInstant`                         | the message |
-| `AmbiguousLocalTimeError` | `toZonedDateTime`, `toInstant`                         | the message |
-| `RangeError`              | `toZonedDateTime`, `toInstant`                         | the message |
-| `TypeError`               | `toZonedDateTime`, `toInstant`                         | the message |
+| Error                     | Thrown by                                              | `code`                         | Carries     |
+| ------------------------- | ------------------------------------------------------ | ------------------------------ | ----------- |
+| `DatePartsError`          | `assertValidParts`, `precisionOf`, and every converter | `DATES_INVALID_PARTS`          | `issues`    |
+| `PrecisionError`          | `toTemporal`, `toZonedDateTime`, `toInstant`           | `DATES_INSUFFICIENT_PRECISION` | `precision` |
+| `MissingZoneError`        | `toZonedDateTime`, `toInstant`                         | `DATES_MISSING_ZONE`           | the message |
+| `AmbiguousLocalTimeError` | `toZonedDateTime`, `toInstant`                         | `DATES_AMBIGUOUS_LOCAL_TIME`   | the message |
+| `RangeError`              | `toZonedDateTime`, `toInstant`                         | none                           | the message |
+| `TypeError`               | `toZonedDateTime`, `toInstant`                         | none                           | the message |
+
+Each of the four named classes carries a `code` from `DATES_ERROR_CODES`, where each key equals its
+value, so a caller can branch on `code` where an error has lost its class (after crossing a worker
+or a serializer, for example). The set may grow in any release, so keep a default branch.
 
 The converters are `toISO`, `toTemporal`, `toZonedDateTime` and `toInstant`.
 

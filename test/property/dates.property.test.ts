@@ -25,8 +25,13 @@ import {
   toTemporal,
   validateParts,
 } from "../../src/index.js";
-import type { GeneratedParts } from "../support/arbitraries.js";
-import { ZONES, anyValue, localTimeInZone, validParts } from "../support/arbitraries.js";
+import {
+  ZONES,
+  anyValue,
+  localTimeInZone,
+  validParts,
+  type GeneratedParts,
+} from "../support/arbitraries.js";
 
 const pad = (value: number, width: number): string => String(value).padStart(width, "0");
 

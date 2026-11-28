@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 
-import type { ValidationIssue } from "../src/index.js";
 import {
   DatePartsError,
   assertValidParts,
@@ -8,6 +7,7 @@ import {
   precisionOf,
   toISO,
   validateParts,
+  type ValidationIssue,
 } from "../src/index.js";
 
 function issuesOf(value: unknown): readonly ValidationIssue[] {

@@ -1,5 +1,4 @@
-import type { ViteUserConfig } from "vitest/config";
-import { configDefaults } from "vitest/config";
+import { configDefaults, type ViteUserConfig } from "vitest/config";
 
 import shared from "./vitest.config.js";
 

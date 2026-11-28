@@ -1,4 +1,4 @@
-import type { ValidationIssue } from "./types.js";
+import { type ValidationIssue } from "./types.js";
 
 /**
  * Reading a `fraction` as whole nanoseconds, EXACTLY.
