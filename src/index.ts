@@ -39,10 +39,12 @@ export type {
 
 export {
   AmbiguousLocalTimeError,
+  DATES_ERROR_CODES,
   DatePartsError,
   MissingZoneError,
   PrecisionError,
 } from "./errors.js";
+export type { DatesErrorCode } from "./errors.js";
 
 export { assertValidParts, isValidParts, precisionOf, validateParts } from "./validate.js";
 

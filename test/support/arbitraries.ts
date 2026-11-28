@@ -1,7 +1,6 @@
 import fc from "fast-check";
 
-import type { DateParts } from "../../src/index.js";
-import { PRECISION_LADDER, Temporal } from "../../src/index.js";
+import { PRECISION_LADDER, Temporal, type DateParts } from "../../src/index.js";
 
 /**
  * The generators the property suites in `test/property/` draw from. Every value is random and

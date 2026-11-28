@@ -16,7 +16,7 @@ hour, so the caller is told and decides.
 ```ts
 const local = { year: 2026, month: 11, day: 1, hour: 1, minute: 30 };
 toInstant(local, { timeZone: "America/New_York" });
-// throws AmbiguousLocalTimeError: 2026-11-01T01:30:00 happens twice in America/New_York ...
+// throws AmbiguousLocalTimeError: the local time happens twice in America/New_York ...
 ```
 
 #### Extends
@@ -35,7 +35,7 @@ toInstant(local, { timeZone: "America/New_York" });
 
 `string`
 
-The local time, the zone, and the candidate offsets where there are two.
+The zone, and the candidate offsets where there are two. It never names the local time.
 
 ###### Returns
 
@@ -44,6 +44,14 @@ The local time, the zone, and the candidate offsets where there are two.
 ###### Overrides
 
 `Error.constructor`
+
+#### Properties
+
+##### code
+
+> `readonly` **code**: `"DATES_AMBIGUOUS_LOCAL_TIME"` = `DATES_ERROR_CODES.DATES_AMBIGUOUS_LOCAL_TIME`
+
+Always `DATES_AMBIGUOUS_LOCAL_TIME`.
 
 ***
 
@@ -93,6 +101,12 @@ Every fault `validateParts()` found in the value.
 
 #### Properties
 
+##### code
+
+> `readonly` **code**: `"DATES_INVALID_PARTS"` = `DATES_ERROR_CODES.DATES_INVALID_PARTS`
+
+Always `DATES_INVALID_PARTS`.
+
 ##### issues
 
 > `readonly` **issues**: readonly [`ValidationIssue`](#validationissue)[]
@@ -140,6 +154,14 @@ What was asked for, and how to say which zone applies.
 ###### Overrides
 
 `Error.constructor`
+
+#### Properties
+
+##### code
+
+> `readonly` **code**: `"DATES_MISSING_ZONE"` = `DATES_ERROR_CODES.DATES_MISSING_ZONE`
+
+Always `DATES_MISSING_ZONE`.
 
 ***
 
@@ -191,6 +213,12 @@ The precision the value actually has.
 `Error.constructor`
 
 #### Properties
+
+##### code
+
+> `readonly` **code**: `"DATES_INSUFFICIENT_PRECISION"` = `DATES_ERROR_CODES.DATES_INSUFFICIENT_PRECISION`
+
+Always `DATES_INSUFFICIENT_PRECISION`.
 
 ##### precision
 
@@ -364,6 +392,14 @@ An IANA time zone identifier, for example `'America/New_York'`.
 
 ## Type Aliases
 
+### DatesErrorCode
+
+> **DatesErrorCode** = *typeof* [`DATES_ERROR_CODES`](#dates_error_codes)\[keyof *typeof* [`DATES_ERROR_CODES`](#dates_error_codes)\]
+
+The code an error of this package carries, one of the [DATES\_ERROR\_CODES](#dates_error_codes) values.
+
+***
+
 ### IssueCode
 
 > **IssueCode** = `"not-a-parts-object"` \| `"missing-component"` \| `"unreadable"` \| `"not-a-number"` \| `"not-finite"` \| `"not-an-integer"` \| `"out-of-range"` \| `"year-not-four-digits"` \| `"finer-than-nanosecond"` \| `"offset-without-time-of-day"` \| `"no-such-calendar-date"`
@@ -403,6 +439,57 @@ The narrowest Temporal type that carries everything a value states, and nothing 
 What `validateParts()` returns: a valid value with its precision, or every fault found.
 
 ## Variables
+
+### DATES\_ERROR\_CODES
+
+> `const` **DATES\_ERROR\_CODES**: `object`
+
+The code of every error this package's own error classes carry, one per class. The key equals the
+value, so `Object.values(DATES_ERROR_CODES)` lists the whole set. A caller narrows with
+`instanceof`, or on `code` where an error has crossed a boundary that loses its class. The set may
+grow in any release, so keep a default branch.
+
+#### Type Declaration
+
+##### DATES\_AMBIGUOUS\_LOCAL\_TIME
+
+> `readonly` **DATES\_AMBIGUOUS\_LOCAL\_TIME**: `"DATES_AMBIGUOUS_LOCAL_TIME"` = `"DATES_AMBIGUOUS_LOCAL_TIME"`
+
+[AmbiguousLocalTimeError](#ambiguouslocaltimeerror): the local time is skipped or repeated in the zone.
+
+##### DATES\_INSUFFICIENT\_PRECISION
+
+> `readonly` **DATES\_INSUFFICIENT\_PRECISION**: `"DATES_INSUFFICIENT_PRECISION"` = `"DATES_INSUFFICIENT_PRECISION"`
+
+[PrecisionError](#precisionerror): the value is too coarse for what was asked.
+
+##### DATES\_INVALID\_PARTS
+
+> `readonly` **DATES\_INVALID\_PARTS**: `"DATES_INVALID_PARTS"` = `"DATES_INVALID_PARTS"`
+
+[DatePartsError](#datepartserror): the value does not satisfy the date-parts contract.
+
+##### DATES\_MISSING\_ZONE
+
+> `readonly` **DATES\_MISSING\_ZONE**: `"DATES_MISSING_ZONE"` = `"DATES_MISSING_ZONE"`
+
+[MissingZoneError](#missingzoneerror): an instant was asked for and no zone was stated.
+
+#### Example
+
+```ts
+import { DATES_ERROR_CODES, toISO } from "@cosyte/dates";
+
+let code = "";
+try {
+  toISO({ year: 2025, month: 2, day: 29 });
+} catch (error) {
+  if (error instanceof Error && "code" in error) code = String(error.code);
+}
+code === DATES_ERROR_CODES.DATES_INVALID_PARTS; // => true
+```
+
+***
 
 ### PRECISION\_LADDER
 

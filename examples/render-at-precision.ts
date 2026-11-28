@@ -12,8 +12,14 @@
 
 import assert from "node:assert/strict";
 
-import { PrecisionError, Temporal, precisionOf, toISO, toTemporal } from "@cosyte/dates";
-import type { DateParts } from "@cosyte/dates";
+import {
+  PrecisionError,
+  Temporal,
+  precisionOf,
+  toISO,
+  toTemporal,
+  type DateParts,
+} from "@cosyte/dates";
 
 const rows: ReadonlyArray<{ value: DateParts; iso: string; precision: string }> = [
   { value: { year: 1988 }, iso: "1988", precision: "year" },

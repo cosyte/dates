@@ -6,9 +6,8 @@ import {
   MissingZoneError,
   PrecisionError,
 } from "./errors.js";
-import { PRECISION_LADDER } from "./types.js";
-import type { Precision, ZoneOptions } from "./types.js";
-import { NANOSECONDS, OFFSET, held, inspectParts } from "./validate.js";
+import { PRECISION_LADDER, type Precision, type ZoneOptions } from "./types.js";
+import { NANOSECONDS, OFFSET, frozenIssues, held, inspectParts } from "./validate.js";
 
 /** The narrowest Temporal type that carries everything a value states, and nothing more. */
 export type TemporalValue =
@@ -52,7 +51,7 @@ function component(depth: number, index: number): number {
 
 function check(value: unknown): Checked {
   const depth = inspectParts(value);
-  if (typeof depth !== "number") throw new DatePartsError(depth);
+  if (typeof depth !== "number") throw new DatePartsError(frozenIssues(depth));
   const offset = held[OFFSET] as number;
   return {
     depth,
