@@ -45,7 +45,7 @@ jobs:
       # because it is a ONE-WAY DOOR: publishing writes a third-party, publicly readable record
       # of this repository's posture into a registry this org does not control, and no later
       # commit here can take it back. Turning publishing on is one deleted block (these lines)
-      # and is the operator's call; `id-token: write` is granted above either way, so no
+      # and is a decision for the repository's owner; `id-token: write` is granted above either way, so no
       # permission change is needed. The SARIF upload to the Security tab, which is the
       # analysis this repo uses, is a separate step and runs regardless.
       publish-results: false

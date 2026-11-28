@@ -27,7 +27,7 @@ name: CI
 # So the testing standard's jobs the shared CI runs behind its inputs (the `os` list of systems,
 # `run-bun`, `run-deno`, `run-coverage-ratchet` and `run-mutation`) run here as jobs of this
 # workflow, with the shared jobs' steps, as `scaling-gate` and `bench-compare` already did. The
-# standard is cosyte/config's documentation/decisions/0004-the-testing-standard.md.
+# standard is the testing standard every Cosyte package follows.
 #
 # The dash gate ALSO has its own workflow (`no-emdash.yml`), and the overlap
 # is on purpose. That one runs on the `edited` activity type so it re-checks a
@@ -404,8 +404,8 @@ jobs:
   # THE PERFORMANCE STANDARD'S TWO PULL REQUEST JOBS, the steps of the shared CI's `scaling-gate`
   # and `bench-compare` jobs, run here because this repository does not call the shared CI (see the
   # note at the top). Both run beside `verify`, never after it, so a pull request waits for the
-  # slowest job rather than their sum. The standard is cosyte/config's
-  # documentation/decisions/0005-the-performance-standard.md.
+  # slowest job rather than their sum. The standard is the performance standard every Cosyte
+  # package follows.
   #
   # `scaling-gate` runs `pnpm test:perf`: the scaling gate in test/perf/scaling-gate.perf.ts and its
   # self-check, never under coverage. No ruleset requires it yet; requiring it is a ruleset change,
