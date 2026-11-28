@@ -27,21 +27,6 @@ const RANGE_NOTES: Readonly<Partial<Record<IntegerPart, string>>> = {
   offsetMinutes: " (signed minutes from UTC)",
 };
 
-const MONTH_NAMES = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-] as const;
-
 const MONTH_LENGTHS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31] as const;
 
 /** Proleptic Gregorian, applied to every year in range with no exceptions. */
@@ -55,22 +40,17 @@ function daysInMonth(year: number, month: number): number {
   return MONTH_LENGTHS[month - 1] ?? 0;
 }
 
-function monthName(month: number): string {
-  /* v8 ignore next -- only checkCalendarDate calls this, with a month already range-checked to 1 to 12, so the index is always in range */
-  return MONTH_NAMES[month - 1] ?? `month ${String(month)}`;
-}
-
-/** A short, non-throwing description of a value, for diagnostics. */
+/**
+ * A short, non-throwing description of what KIND of value was received, for diagnostics. It names
+ * the type and never the value: a component is a piece of a date of birth or a clinical time, and a
+ * message travels to logs that were never meant to hold one.
+ */
 function describe(value: unknown): string {
   if (value === null) return "null";
   if (value === undefined) return "undefined";
-  if (typeof value === "number") {
-    if (Number.isNaN(value)) return "NaN";
-    if (!Number.isFinite(value)) return value > 0 ? "Infinity" : "-Infinity";
-    return `the number ${String(value)}`;
-  }
+  if (typeof value === "number") return "a number";
   if (typeof value === "string") return "a string";
-  if (typeof value === "boolean") return `the boolean ${String(value)}`;
+  if (typeof value === "boolean") return "a boolean";
   if (typeof value === "bigint") return "a bigint";
   if (typeof value === "symbol") return "a symbol";
   if (typeof value === "function") return "a function";
@@ -129,7 +109,7 @@ function readPart(source: Record<string, unknown>, name: PartName): Reading {
     return {
       component: name,
       code: "not-finite",
-      message: `${name} must be a finite number; received ${describe(raw)}`,
+      message: `${name} must be a finite number, not NaN or an infinity`,
     };
   }
 
@@ -139,7 +119,7 @@ function readPart(source: Record<string, unknown>, name: PartName): Reading {
     return {
       component: name,
       code: "not-an-integer",
-      message: `${name} must be a whole number; received the number ${String(raw)}`,
+      message: `${name} must be a whole number`,
     };
   }
 
@@ -149,12 +129,12 @@ function readPart(source: Record<string, unknown>, name: PartName): Reading {
     ? {
         component: "year",
         code: "year-not-four-digits",
-        message: `year must be a four-digit year in ${String(low)} to ${String(high)}; received the number ${String(raw)}. This package applies no century window and never interprets a two-digit year`,
+        message: `year must be a four-digit year in ${String(low)} to ${String(high)}. This package applies no century window and never interprets a two-digit year`,
       }
     : {
         component: name,
         code: "out-of-range",
-        message: `${name} must be an integer in ${String(low)} to ${String(high)}${RANGE_NOTES[name] ?? ""}; received the number ${String(raw)}`,
+        message: `${name} must be an integer in ${String(low)} to ${String(high)}${RANGE_NOTES[name] ?? ""}`,
       };
 }
 
@@ -393,17 +373,15 @@ function checkCalendarDate(
   day: number,
   issues: ValidationIssue[],
 ): void {
-  const limit = daysInMonth(year, month);
-  if (day <= limit) return;
+  if (day <= daysInMonth(year, month)) return;
 
-  const leapNote =
-    month === 2
-      ? `, because ${String(year)} is ${isLeapYear(year) ? "a" : "not a"} leap year in the proleptic Gregorian calendar`
-      : "";
+  // The rule, never the date: naming the day, the month or the year would put a piece of a date of
+  // birth into a message.
   issues.push({
     component: "day",
     code: "no-such-calendar-date",
-    message: `day ${String(day)} does not exist: ${monthName(month)} ${String(year)} has ${String(limit)} days${leapNote}`,
+    message:
+      "day does not exist: it is past the last day of its month in the proleptic Gregorian calendar, in which a leap year adds one day to the second month",
   });
 }
 
