@@ -501,7 +501,7 @@ The precision ladder, most significant first.
 
 ### VERSION
 
-> `const` **VERSION**: `string` = `"0.1.6"`
+> `const` **VERSION**: `string` = `"0.1.7"`
 
 The version of this package, the `version` in its `package.json`. The release writes it, so it
 always names the version that is installed.
