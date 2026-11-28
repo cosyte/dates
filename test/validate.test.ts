@@ -17,6 +17,10 @@ function issuesOf(value: unknown): readonly ValidationIssue[] {
   return result.issues;
 }
 
+/** The one message for a date that does not exist: the rule, never the day, month or year. */
+const NO_SUCH_DATE =
+  "day does not exist: it is past the last day of its month in the proleptic Gregorian calendar, in which a leap year adds one day to the second month";
+
 function issueFor(value: unknown, component: string): ValidationIssue {
   const issue = issuesOf(value).find((candidate) => candidate.component === component);
   if (issue === undefined) {
@@ -69,9 +73,7 @@ describe("validateParts, real and impossible dates", () => {
   it("rejects 2025-02-29, naming the calendar rule it broke", () => {
     const issue = issueFor({ year: 2025, month: 2, day: 29 }, "day");
     expect(issue.code).toBe("no-such-calendar-date");
-    expect(issue.message).toBe(
-      "day 29 does not exist: February 2025 has 28 days, because 2025 is not a leap year in the proleptic Gregorian calendar",
-    );
+    expect(issue.message).toBe(NO_SUCH_DATE);
   });
 
   it("rejects hour 24, naming the component and its range", () => {
@@ -87,18 +89,16 @@ describe("validateParts, real and impossible dates", () => {
     expect(validateParts({ year: 2000, month: 2, day: 29 })).toMatchObject({ valid: true });
   });
 
-  it("rejects 2024-02-30, naming 2024 as the leap year it is", () => {
+  it("rejects 2024-02-30, past the leap day of a leap year", () => {
     const issue = issueFor({ year: 2024, month: 2, day: 30 }, "day");
     expect(issue.code).toBe("no-such-calendar-date");
-    expect(issue.message).toBe(
-      "day 30 does not exist: February 2024 has 29 days, because 2024 is a leap year in the proleptic Gregorian calendar",
-    );
+    expect(issue.message).toBe(NO_SUCH_DATE);
   });
 
   it("rejects a 31st in a 30-day month", () => {
     const issue = issueFor({ year: 2025, month: 9, day: 31 }, "day");
     expect(issue.code).toBe("no-such-calendar-date");
-    expect(issue.message).toBe("day 31 does not exist: September 2025 has 30 days");
+    expect(issue.message).toBe(NO_SUCH_DATE);
   });
 
   it("rejects minute 60 and second 60, naming each range", () => {
@@ -395,6 +395,9 @@ describe("validateParts, a component of the wrong type", () => {
     ["an array", [5]],
     ["an object", { value: 5 }],
     ["a function", (): number => 5],
+    ["a string", "5"],
+    ["a boolean", true],
+    ["null", null],
   ])("names %s by its kind, never by its contents", (kind, month) => {
     const issue = issueFor({ year: 1988, month }, "month");
     expect(issue.code).toBe("not-a-number");

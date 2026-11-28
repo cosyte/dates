@@ -97,14 +97,15 @@ export function fractionIssue(fraction: number): ValidationIssue | undefined {
     return {
       component: "fraction",
       code: "out-of-range",
-      message: `fraction is a share of one second and must satisfy 0 <= fraction < 1; received the number ${String(fraction)}`,
+      message: "fraction is a share of one second and must satisfy 0 <= fraction < 1",
     };
   }
   if (nanosecondsOf(fraction) === undefined) {
     return {
       component: "fraction",
       code: "finer-than-nanosecond",
-      message: `fraction carries detail finer than one nanosecond, which this package will not round away; received the number ${String(fraction)}. One nanosecond is nine decimal places of a second, and it is the finest value Temporal can hold`,
+      message:
+        "fraction carries detail finer than one nanosecond, which this package will not round away. One nanosecond is nine decimal places of a second, and it is the finest value Temporal can hold",
     };
   }
   return undefined;
