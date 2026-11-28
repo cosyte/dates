@@ -8,10 +8,11 @@ description: "Install @cosyte/dates, check the Node.js versions it supports, and
 # Installation
 
 ```bash
-npm install @cosyte/dates
+npm install --save-exact @cosyte/dates
 ```
 
-or `pnpm add @cosyte/dates`.
+or `pnpm add --save-exact @cosyte/dates`. Pin an exact version: every release is a patch, and a
+patch can carry a breaking change, which its changelog entry names.
 
 ## Requirements
 
