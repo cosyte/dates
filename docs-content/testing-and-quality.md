@@ -2,7 +2,7 @@
 id: testing-and-quality
 title: Testing and quality
 sidebar_label: Testing and quality
-description: "How we test @cosyte/dates: unit tests, property tests, runs under several host time zones, package contract tests, executed docs, coverage, mutation testing, and what each misses."
+description: "How we test @cosyte/dates: unit, property, package, and docs tests, runs under several host time zones, coverage, mutation testing, and what each misses."
 ---
 
 # Testing and quality

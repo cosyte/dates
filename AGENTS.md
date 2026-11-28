@@ -44,6 +44,8 @@ pnpm check:readme
 pnpm check:claude-card
 pnpm check:catalog
 pnpm check:process
+pnpm check:docs-content
+pnpm check:docs-reference
 pnpm quality:check --base origin/main
 pnpm mutate changed --base origin/main && pnpm quality:mutation --base origin/main
 actionlint
@@ -53,6 +55,8 @@ pnpm check:no-internal-refs
 
 - `pnpm quality:check` reads the coverage report, so run it after `pnpm test:coverage`.
 - `actionlint` is not installed by `pnpm install`; CI installs a pinned release of it.
+- `check:docs-reference` fails when `docs-content/api/` differs from what the TSDoc in `src/`
+  generates: run `pnpm docs:reference` and commit the pages it writes.
 - `pnpm test:tz` sets `TZ` in POSIX shell syntax. On Windows, run `pnpm test` once with `TZ=UTC`
   and once with `TZ=Pacific/Kiritimati` instead, as CI does.
 
