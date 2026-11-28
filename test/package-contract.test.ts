@@ -3,6 +3,8 @@ import os from "node:os";
 import path from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 
+import { VERSION } from "../src/index.js";
+
 import { distEntry, packageRoot } from "./support/paths.js";
 import { oneLineDescription, readReadme, section } from "./support/readme.js";
 import { runBuiltPackageScript } from "./support/run.js";
@@ -18,6 +20,7 @@ interface Manifest {
   readonly dependencies?: Record<string, string>;
   readonly peerDependencies?: Record<string, string>;
   readonly optionalDependencies?: Record<string, string>;
+  readonly files?: readonly string[];
 }
 
 const manifest = JSON.parse(
@@ -43,6 +46,19 @@ describe("package identity", () => {
       const changelog = readFileSync(path.join(packageRoot, "CHANGELOG.md"), "utf8");
       expect(changelog.split("\n")).toContain(`## ${manifest.version ?? ""}`);
     }
+  });
+
+  // The release writes both: `changeset version` the manifest, `cosyte-process sync-version` the
+  // constant, so the two can only disagree if one of them was edited by hand.
+  it("exports VERSION, equal to the manifest version", () => {
+    expect(VERSION).toBe(manifest.version);
+  });
+
+  // A notice that is tracked but not listed in `files` never reaches the person who installs it.
+  it("lists every notice it carries in the tarball", () => {
+    expect(manifest.files).toEqual(
+      expect.arrayContaining(["dist", "LICENSE", "README.md", "CHANGELOG.md", "TRADEMARKS.md"]),
+    );
   });
 
   it("carries a full MIT licence text naming the copyright owner", () => {
