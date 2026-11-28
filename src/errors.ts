@@ -88,11 +88,11 @@ export class PrecisionError extends Error {
  * ```ts
  * const local = { year: 2026, month: 11, day: 1, hour: 1, minute: 30 };
  * toInstant(local, { timeZone: "America/New_York" });
- * // throws AmbiguousLocalTimeError: 2026-11-01T01:30:00 happens twice in America/New_York ...
+ * // throws AmbiguousLocalTimeError: the local time happens twice in America/New_York ...
  * ```
  */
 export class AmbiguousLocalTimeError extends Error {
-  /** @param message - The local time, the zone, and the candidate offsets where there are two. */
+  /** @param message - The zone, and the candidate offsets where there are two. It never names the local time. */
   constructor(message: string) {
     super(message);
     this.name = "AmbiguousLocalTimeError";

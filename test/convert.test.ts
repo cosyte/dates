@@ -300,7 +300,7 @@ describe("an absolute instant needs a zone somebody stated", () => {
         },
       ),
     );
-    expect(skipped).toContain("2024-03-10T02:30:00");
+    expect(skipped).not.toContain("2024-03-10T02:30:00");
     expect(skipped).toContain("does not exist in America/New_York");
     expect(skipped).toContain("skips it");
 
@@ -312,7 +312,7 @@ describe("an absolute instant needs a zone somebody stated", () => {
         },
       ),
     );
-    expect(repeated).toContain("2024-11-03T01:30:00");
+    expect(repeated).not.toContain("2024-11-03T01:30:00");
     expect(repeated).toContain("happens twice in America/New_York");
     // Both candidate offsets, so the caller can pick one and say so.
     expect(repeated).toContain("-04:00");

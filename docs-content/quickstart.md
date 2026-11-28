@@ -46,7 +46,7 @@ It prints:
 1988-05-07 | Temporal: PlainDate
 1988-05-07T13:45+05:30 -> 1988-05-07T08:15:00Z
 MissingZoneError
-day 29 does not exist: February 2025 has 28 days, because 2025 is not a leap year in the proleptic Gregorian calendar
+day does not exist: it is past the last day of its month in the proleptic Gregorian calendar, in which a leap year adds one day to the second month
 ```
 
 The output is the same under every host `TZ`: nothing here reads the machine's time zone.

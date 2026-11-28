@@ -355,7 +355,7 @@ function isUsableOffset(offsetMinutes: number): boolean {
 function assertUsableOffset(offsetMinutes: number): void {
   if (!isUsableOffset(offsetMinutes)) {
     throw new RangeError(
-      `offsetMinutes must be an integer in -1439 to 1439 (signed minutes from UTC); received ${String(offsetMinutes)}`,
+      "offsetMinutes must be an integer in -1439 to 1439 (signed minutes from UTC)",
     );
   }
 }
@@ -454,12 +454,13 @@ function inNamedZone(parts: Checked, timeZone: string): Temporal.ZonedDateTime {
 
   // A repeated local time still reads back as itself, at two offsets. A skipped
   // one cannot: both rules move it off the gap, so the wall clock shifts.
-  const local = localDateTime(parts);
-  const skipped = !earliest.toPlainDateTime().equals(local);
+  // The message names the zone, which the caller chose and Temporal has accepted, and the two
+  // offsets of the transition. It never names the local time, which is a piece of the value.
+  const skipped = !earliest.toPlainDateTime().equals(localDateTime(parts));
   throw new AmbiguousLocalTimeError(
     skipped
-      ? `${local.toString()} does not exist in ${timeZone}: a daylight-saving transition skips it, so there is no instant to return. Say which side of the transition you mean by passing that offset as { offsetMinutes }`
-      : `${local.toString()} happens twice in ${timeZone}: a daylight-saving transition repeats it, at ${earliest.offset} and again at ${latest.offset}, so there is no single instant to return. Choose the one you mean and pass it as { offsetMinutes }`,
+      ? `the local time does not exist in ${timeZone}: a daylight-saving transition skips it, so there is no instant to return. Say which side of the transition you mean by passing that offset as { offsetMinutes }`
+      : `the local time happens twice in ${timeZone}: a daylight-saving transition repeats it, at ${earliest.offset} and again at ${latest.offset}, so there is no single instant to return. Choose the one you mean and pass it as { offsetMinutes }`,
   );
 }
 
