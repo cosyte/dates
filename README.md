@@ -106,7 +106,7 @@ console.log(result.valid ? "valid" : result.issues[0]?.message);
 1988-05-07 | Temporal: PlainDate
 1988-05-07T13:45+05:30 -> 1988-05-07T08:15:00Z
 MissingZoneError
-day 29 does not exist: February 2025 has 28 days, because 2025 is not a leap year in the proleptic Gregorian calendar
+day does not exist: it is past the last day of its month in the proleptic Gregorian calendar, in which a leap year adds one day to the second month
 ```
 
 That output is identical under every host `TZ`, and
@@ -135,18 +135,16 @@ package does about that:
   fallback, no midnight for a date with no time, no picking one side of a
   daylight-saving transition, no rounding a sub-second value to make it fit.
   Each of those raises a named error instead.
-- **Most diagnostics quote one component, not the whole value.** A validation
-  message names the component at fault and the value of THAT component
-  (`month must be an integer in 1 to 12 ...; received the number 13`). Two kinds
-  name the whole date: a `no-such-calendar-date` message names the day, the
-  month and the year (`day 31 does not exist: April 1988 has 30 days`), and so
-  does a `DatePartsError` message that joins one; an `AmbiguousLocalTimeError`
-  message names the whole local date and time. An issue's `component` and
-  `code` carry no value.
+- **No diagnostic quotes the value.** A message names the component at fault,
+  the rule it broke, and the range the contract gives it (`month must be an
+integer in 1 to 12 ...`), never what the value said: not the component, not
+  the day, the month, or the year of a date that does not exist, and not the
+  local time an `AmbiguousLocalTimeError` refuses. An `AmbiguousLocalTimeError`
+  names the zone you passed, and an unknown `timeZone` option is quoted back,
+  since both are your own configuration.
 
-What the consumer still owns: whether to log an error message that may contain
-a patient's date of birth or one component of it, how the parts got there, and
-where the converted value goes next. This package is a pure function in the middle.
+What the consumer still owns: how the parts got there, and where the converted
+value goes next. This package is a pure function in the middle.
 
 ## API
 
