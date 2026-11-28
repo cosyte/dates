@@ -6,7 +6,7 @@ a `changelog` generator, so the release writes its own version heading into `CHA
 **your changeset summary is the entry a reader sees there**. Write it for a consumer, and do not
 hand-edit `CHANGELOG.md`: it is generated output.
 
-Add a changeset for every change a consumer can observe:
+Create one with:
 
 ```bash
 pnpm changeset
@@ -14,16 +14,16 @@ pnpm changeset
 
 ## Which bump to pick
 
-The rule is about the **published surface**: the values and types exported from `@cosyte/dates`,
-and the behaviour a consumer sees when they call into it.
+Every changeset is a **`patch`**, whatever it carries: a fix, an addition, or a breaking change.
+Choose `patch` at the prompt, and never `minor` or `major`.
 
-- **`minor`** when a consumer of the last published version could observe the difference: an export
-  added, removed or renamed; a conversion, a validation issue or a refusal that behaves differently;
-  a value that used to come back and now does not. Below `1.0.0` a breaking change is also a
-  `minor`, and its summary says what broke and what to do instead.
-- **`patch`** for a fix that changes nothing else a consumer relies on, and for changes nobody
-  installing the package can observe: documentation, tests, repository tooling, CI, or package
-  metadata.
+Add a changeset for a change to anything in the npm tarball: `src/`, `README.md`, or a
+`package.json` field npm shows. A change to `docs-content/`, tests, CI, or scripts gets none, and
+never write an empty changeset (`changeset add --empty`).
+
+A change a caller must act on has a paragraph that opens `What a caller must change:` and says what
+to edit. A change that needs nothing from callers carries no marker at all. Renaming or removing an
+issue code is a change a caller must act on; adding one is not.
 
 ## Writing the summary
 

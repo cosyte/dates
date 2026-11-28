@@ -259,6 +259,11 @@ describe("the README against the house template", () => {
     // The template's own words, allowing only the sentence-initial capital.
     expect(status).toMatch(/the public API is settled and safe to depend on/i);
     expect(status).toContain("Not covered on the 0.1 line");
+    expect(status).toMatch(
+      /breaking\s+change\s+to\s+any\s+of\s+them\s+can\s+ship\s+in\s+a\s+patch/,
+    );
+    expect(status).toMatch(/pin\s+an\s+exact\s+version/);
+    expect(status).not.toMatch(/never a patch/);
     expect(status).toMatch(/two-digit years/i);
     expect(status).not.toMatch(/^\s*\*\*Pre-launch\.\*\*\s*$/m);
   });
@@ -272,7 +277,8 @@ describe("the README against the house template", () => {
 
   it("states the install surface: manager, engine floor and module format", () => {
     const install = section(readme, "Install");
-    expect(install).toContain("pnpm add @cosyte/dates");
+    // Every release is a patch, and a patch may carry a breaking change, so the example pins.
+    expect(install).toContain("pnpm add --save-exact @cosyte/dates");
     // The support line: the floor engines declares, and the Node lines CI runs.
     expect(install).toContain("Node.js 22 or later, tested on 22, 24, and 26");
     expect(install).toContain("ESM");
