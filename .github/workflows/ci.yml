@@ -352,41 +352,29 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
-  # Workflow linting, as every other @cosyte/* library has it: the shared CI's `actionlint`
-  # job, whose steps run here because this repository does not call the shared CI (see the note at
-  # the top). rhysd/actionlint's release binary is downloaded at the version below and checked
-  # against the SHA-256 below before it is unpacked, so a changed asset fails the job; the pair is
-  # the one the shared job pins (cosyte/.github#93), and a new version changes both values together,
-  # here and there. Never reviewdog/action-actionlint, which from v1.75.0 installs actionlint by
+  # Workflow linting, as every other @cosyte/* library has it: the shared CI's `actionlint` job,
+  # whose steps run here because this repository does not call the shared CI (see the note at the
+  # top). The install is the shared composite action, at the same published reference as every
+  # other `cosyte/.github` line in this repository: it installs rhysd/actionlint's own release
+  # binary at one version and checks it against one SHA-256 before it unpacks it, from this
+  # repository's Actions cache when that holds a matching copy, and it requires shellcheck, without
+  # which actionlint silently skips its shell checks. The version and the SHA-256 live in that
+  # action alone. Never reviewdog/action-actionlint, which from v1.75.0 installs actionlint by
   # piping a fork's script to bash. The job fails on actionlint's own exit status, over every
-  # tracked workflow file. shellcheck is preinstalled on the hosted runner, and actionlint silently
-  # skips its shell checks without it, so the install step refuses to continue when it is missing.
+  # tracked workflow file.
   #
   # A job of its own rather than a rung of `verify`: it needs no Node and no install, and inside the
-  # matrix it would lint the same files nine times. Its context is `actionlint`, which no ruleset
-  # requires yet; requiring it is a ruleset change, made once it has run on `main`.
+  # matrix it would lint the same files nine times.
   actionlint:
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    env:
-      ACTIONLINT_VERSION: "1.7.12"
-      ACTIONLINT_SHA256: "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Install actionlint at the pinned version and checksum
-        shell: bash
-        run: |
-          set -euo pipefail
-          tarball="actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
-          curl -fsSL --retry 3 -o "${RUNNER_TEMP}/${tarball}" \
-            "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/${tarball}"
-          echo "${ACTIONLINT_SHA256}  ${RUNNER_TEMP}/${tarball}" | sha256sum -c -
-          tar -xzf "${RUNNER_TEMP}/${tarball}" -C "${RUNNER_TEMP}" actionlint
-          "${RUNNER_TEMP}/actionlint" --version
-          shellcheck --version
+      - name: Install actionlint
+        uses: cosyte/.github/.github/actions/actionlint-install@ee3e8abed80294c3bb6bfcb4a6e54330be2df8b1 # workflows-2026-11-28-ee3e8abed802
 
       - name: actionlint over .github/workflows/
         shell: bash
@@ -408,8 +396,7 @@ jobs:
   # documentation/decisions/0005-the-performance-standard.md.
   #
   # `scaling-gate` runs `pnpm test:perf`: the scaling gate in test/perf/scaling-gate.perf.ts and its
-  # self-check, never under coverage. No ruleset requires it yet; requiring it is a ruleset change,
-  # made once it has run on `main`.
+  # self-check, never under coverage.
   scaling-gate:
     runs-on: ubuntu-latest
     # The gate times each phase for well under a second and its self-check about as long again; the
