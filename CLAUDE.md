@@ -9,32 +9,9 @@ runnable programs in `examples/`, and the docs.cosyte.com pages in `docs-content
 
 ## Gate
 
-A PR is green when eight required checks pass: `verify`, `verify (node 24)`, `verify (node 26)`
-and `actionlint` (`.github/workflows/ci.yml`), `no-emdash`, `no-internal-refs / public-surface`,
-`codeql / analyze (javascript-typescript)` and `pr-title / conventional-commits`.
-`.github/CI.md` explains each one. From the repo root, in `verify`'s order:
-
-```bash
-pnpm install --frozen-lockfile
-pnpm run build && pnpm run attw && pnpm run examples
-pnpm run typecheck && pnpm run lint && pnpm run format:check && pnpm run phi-scan
-pnpm run test && pnpm run test:coverage && pnpm run test:tz
-pnpm check:no-emdash && pnpm check:no-internal-refs
-pnpm check:readme && pnpm check:claude-card && pnpm check:catalog && pnpm check:process
-```
-
-`pnpm` must be the version `packageManager` in `package.json` pins, as in CI. Where the global
-`pnpm` is another version, `corepack pnpm` is not enough (attw's nested `pnpm pack` finds the
-global one): run `corepack enable pnpm --install-directory <dir>` and put `<dir>` first on `PATH`.
-
-CI runs `verify` on Node 22 (the engine floor), 24 and 26, each on Linux, Windows and macOS; the
-Linux Node 22 leg is the `verify` context. `bun` and `deno` run the suite on those runtimes, and
-`coverage-ratchet` and `mutation` hold `quality-floor.json`, a floor that only rises. Lint, format,
-types, the build and the coverage gate come from the shared `@cosyte/*` configs, run by
-`cosyte-process`, which pins the tool versions; the repo-specific globs are in
-`cosyte-process.config.json`. `no-emdash-messages`, never required, scans the PR title, body and
-commits. CodeQL runs only in CI. A change under `src/` adds a changeset
-(`pnpm changeset`; `.changeset/README.md` says which bump).
+The gate is `## The gate` in `AGENTS.md`, in CI's order. Run it from the repo root after `git add`,
+with pnpm 10.34.5 (the `packageManager` pin) first on PATH. Which checks block a merge is in the
+ruleset: `gh api repos/cosyte/dates/rules/branches/main`. `.github/CI.md` explains each workflow.
 
 ## Hazard
 
