@@ -59,8 +59,9 @@ pnpm check:no-internal-refs
 ## Rules
 
 - Synthetic data only. Dates of birth and clinical timestamps are patient data: never put a real
-  patient's data in a test, a fixture, an example, an issue, a log, or a commit. `pnpm phi-scan`
-  runs in CI over the whole tree.
+  patient's data in a test, a fixture, an example, an issue, a log, or a commit. `pnpm install`
+  sets up a pre-commit hook that runs `pnpm phi-scan --staged`, and CI runs `pnpm phi-scan` over
+  the whole tree.
 - A change to anything in the npm tarball carries a changeset (`pnpm changeset`);
   `.changeset/README.md` says when and how.
 - No em or en dashes anywhere, commit messages included.
