@@ -22,7 +22,7 @@
  * const installed = VERSION; // "0.1.6", for example
  * ```
  */
-export const VERSION: string = "0.1.6";
+export const VERSION: string = "0.1.7";
 
 export { PRECISION_LADDER } from "./types.js";
 export type {

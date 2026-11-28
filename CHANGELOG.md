@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.1.7
+
+### Patch Changes
+
+- 20f2832: Each of the four error classes now carries a `code` from the new `DATES_ERROR_CODES` export, and every result `validateParts` and `assertValidParts` return is frozen, issues included.
+
+  `DatePartsError` carries `DATES_INVALID_PARTS`, `PrecisionError` `DATES_INSUFFICIENT_PRECISION`, `MissingZoneError` `DATES_MISSING_ZONE`, and `AmbiguousLocalTimeError` `DATES_AMBIGUOUS_LOCAL_TIME`; the type of the set is `DatesErrorCode`. A valid result, its `parts`, an invalid result, its `issues` array, each issue, and the `issues` of a thrown `DatePartsError` are now frozen with `Object.freeze`.
+
+  What a caller must change: code that changed a returned result, its `parts`, or its `issues` in place must copy it first, for example `{ ...result.parts }`. In strict mode such a write now throws a `TypeError`.
+
+- a9990ee: Validation issue messages and error messages no longer quote the value they were handed: a message names the component at fault and the rule it broke, never the component's value, the day, month, or year of a date that does not exist, or the local time a zone skips or repeats.
+
+  Before, an out-of-range message ended with `received the number 13`, a `no-such-calendar-date` message read `day 31 does not exist: April 1988 has 30 days`, and an `AmbiguousLocalTimeError` message opened with the local date and time. A date of birth or a clinical time could then reach a log through a message. Each message is now fixed text for its code and component, apart from the range the contract gives the component and the zone the caller passed. The issue codes, components, and error classes are unchanged.
+
+  What a caller must change: code that read a value back out of a message text, or compared a whole message string, must read the `component` and `code` of the issue, or its own input, instead.
+
+- 7ceef45: The README now says every release is a patch and a patch can carry a breaking change, so pin an exact version; its install example uses `pnpm add --save-exact`.
+
+  Before, the README said a breaking change would ship in a new minor version and never in a patch. A breaking change now ships in a patch whose changelog entry has a paragraph that opens "What a caller must change:".
+
+- 3f55f3a: The package root now exports `VERSION`, the installed version as a string, and the tarball now carries `TRADEMARKS.md`.
+
 ## 0.1.6
 
 ### Patch Changes
