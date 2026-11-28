@@ -58,8 +58,10 @@ an hour is a wrong record that nothing flags.
 ## Status
 
 This package is on the 0.1 line. The exported functions, the shape of `DateParts`, the issue codes,
-and the error classes are settled and safe to depend on. Below 1.0, a breaking change to any of them
-ships in a new minor version and is called out in the changelog.
+and the error classes are settled and safe to depend on. Every release is a patch, so a breaking
+change to any of them can ship in a patch: pin an exact version, and read the changelog before you
+move to a new one. An entry that needs an edit from you has a paragraph that opens "What a caller
+must change:" and says what to edit.
 
 ## Where to go next
 
