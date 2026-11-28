@@ -12,6 +12,18 @@
  * fallback to the host time zone and none to UTC.
  */
 
+/**
+ * The version of this package, the `version` in its `package.json`. The release writes it, so it
+ * always names the version that is installed.
+ *
+ * @example
+ * ```ts
+ * import { VERSION } from "@cosyte/dates";
+ * const installed = VERSION; // "0.1.6", for example
+ * ```
+ */
+export const VERSION: string = "0.1.6";
+
 export { PRECISION_LADDER } from "./types.js";
 export type {
   DateParts,
