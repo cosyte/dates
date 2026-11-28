@@ -36,8 +36,7 @@ engine floor the package declares, so the gate proves the floor rather than
 whatever the runner happens to ship, then `24` and `26`, the other lines every
 @cosyte/\* library tests. The Linux Node 22 leg is still reported as `verify`;
 the other Linux legs as `verify (node 24)` and `verify (node 26)`, and the
-Windows and macOS legs as `verify (windows-latest, node 22)` and so on. The
-ruleset requires the three Linux legs (see the last section).
+Windows and macOS legs as `verify (windows-latest, node 22)` and so on.
 
 Beside it, `ci.yml`'s `actionlint` job lints every tracked workflow file once, by
 the steps of the shared CI's `actionlint` job, which every other @cosyte/\*
@@ -46,7 +45,7 @@ library runs as `ci / actionlint`. Its install is the shared composite action
 rhysd/actionlint's own release binary at one version and checks it against one
 SHA-256 before unpacking it, so the version moves with the published reference.
 Never reviewdog/action-actionlint, which from v1.75.0 installs actionlint by
-piping a fork's script to bash. Its context, `actionlint`, is required.
+piping a fork's script to bash.
 
 The em-dash scan appears in both `ci.yml` and `no-emdash.yml`, and neither
 subsumes the other. `no-emdash.yml` carries the `edited` activity type so it
@@ -137,44 +136,21 @@ job-level conditional still emits its check run, concluding `skipped`, which Git
 treats as successful). That is recorded in the reusable itself and repeated here
 because it is the kind of thing a caller gets wrong once.
 
-### The drift-check reusable
-
-**Precondition: `dates` is added to `config/drift-manifest.json` as a target, and
-the baseline it would be checked against is the one this repo is meant to meet.**
-
-The manifest names 13 targets today (hl7, mllp, dicom, x12, ccda, ncpdp, fhir,
-astm, terminology, transform, cli, deid, synth) and `dates` is not one of them. A
-SECOND, LIGHTER baseline is intended for the repos outside those 13, this one
-included, and drift-check runs advisory during the migration before it flips to
-gating. So the baseline this repo will be measured against does not exist yet.
-
 ## The branch ruleset
 
 Since 2026-10-08 a branch ruleset, `ci-required-checks`, applies to `main` (the
-default branch). It requires eight status checks; the org ruleset
+default branch) and lists the required status checks; the org ruleset
 `baseline-branch-protection` requires a pull request, linear history, no deletion
-and no force push:
-
-| required check | from |
-|---|---|
-| `verify` | `.github/workflows/ci.yml`, the Node 22 leg |
-| `verify (node 24)` | `.github/workflows/ci.yml`, the Node 24 leg |
-| `verify (node 26)` | `.github/workflows/ci.yml`, the Node 26 leg |
-| `actionlint` | `.github/workflows/ci.yml` |
-| `no-emdash` | `.github/workflows/no-emdash.yml`, the tracked-file job |
-| `no-internal-refs / public-surface` | `.github/workflows/no-internal-refs.yml` |
-| `codeql / analyze (javascript-typescript)` | `.github/workflows/codeql.yml` |
-| `pr-title / conventional-commits` | `.github/workflows/pr-title.yml` |
-
-Read both with `gh api repos/cosyte/dates/rules/branches/main`. Job names are the
-required contexts, so renaming or dropping one of these jobs strands every pull
-request.
+and no force push. This file does not list the required checks, because nothing
+here can see the ruleset and a written list goes stale. Read both with
+`gh api repos/cosyte/dates/rules/branches/main`. Job names are the required
+contexts, so renaming or dropping a required job strands every pull request.
 
 **Adding a check to it has one precondition: the workflow whose context you want
 to require has completed at least one run on `main`.** A required status check
 naming a context that has never been reported blocks every pull request
 indefinitely and shows no reason. One caveat from the em-dash gate itself: only
-its tracked-file job, `no-emdash`, is required. Its `no-emdash-messages` job,
+its tracked-file job, `no-emdash`, may be required. Its `no-emdash-messages` job,
 which scans a pull request's title, body and commit messages, must never be:
 Dependabot pastes upstream release notes, dashes included, into a pull request
 body. That job runs on pull requests only, because on a push to `main` the
