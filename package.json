@@ -88,6 +88,7 @@
     "bench:profile": "node --enable-source-maps bench/profile.mjs dist/index.js",
     "clean": "rm -rf dist coverage .tmp dist-artifacts",
     "attw": "cosyte-attw",
+    "api-surface": "cosyte-api-surface",
     "pack:docs": "cosyte-process pack-docs",
     "check:no-emdash": "cosyte-no-emdash",
     "check:no-internal-refs": "cosyte-internal-refs",
