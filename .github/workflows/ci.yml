@@ -189,7 +189,7 @@ jobs:
   # `verify` does, then runs this repository's `test` script on the other runtime: Bun with
   # `bun --bun run test`, so every `node` a script starts is Bun; Deno with `deno task test`, with
   # Node taken off PATH so nothing falls back to it. Under Deno the cases that read the build are
-  # skipped by name (test/support/runtime.ts says why). Neither is required yet; requiring them is
+  # skipped by name (test/_helpers/runtime.ts says why). Neither is required yet; requiring them is
   # a ruleset change, made once each has run on `main`.
   bun:
     runs-on: ubuntu-latest

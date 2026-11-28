@@ -2,8 +2,8 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 
-import { distEntry, packageRoot } from "./support/paths.js";
-import { READS_BUILD, binScript } from "./support/runtime.js";
+import { distEntry, packageRoot } from "./_helpers/paths.js";
+import { READS_BUILD, binScript } from "./_helpers/runtime.js";
 
 function newestSourceTime(directory: string): number {
   let newest = 0;
@@ -26,7 +26,7 @@ function newestSourceTime(directory: string): number {
  *
  * The build runs the `cosyte-process` script with the runtime running the suite, not through
  * `node_modules/.bin`, whose shim Windows cannot start without a shell. Under Deno nothing is
- * built, and the cases that read the build are skipped (see `support/runtime.ts`).
+ * built, and the cases that read the build are skipped (see `_helpers/runtime.ts`).
  */
 export default function setup(): void {
   if (!READS_BUILD) return;

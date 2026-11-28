@@ -1,12 +1,12 @@
 /**
  * Output equivalence: head outputs exactly what the base tree output, for every case of the corpus
- * in `test/support/output-corpus.ts`.
+ * in `test/_helpers/output-corpus.ts`.
  *
- * The base half is committed data (`test/__data__/output-digests.json`), one SHA-256 per case of
+ * The base half is committed data (`test/fixtures/output-digests.json`), one SHA-256 per case of
  * everything a caller can observe: every validation result and issue, every ISO string, every
  * returned Temporal value with its exact epoch nanoseconds and offset, every error with its class,
  * message, issues and precision, and every property read of a proxied value or options object.
- * `test/support/capture-output-digests.ts` captures it from a base ref with `git archive`; re-run at
+ * `test/_helpers/capture-output-digests.ts` captures it from a base ref with `git archive`; re-run at
  * the same base, the file comes back byte-identical.
  *
  * The digests were captured over `temporal-polyfill`'s own implementation. A runtime that ships
@@ -25,7 +25,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import * as head from "../src/index.js";
-import { digestOf, outputCorpus, recordOf } from "./support/output-corpus.js";
+import { digestOf, outputCorpus, recordOf } from "./_helpers/output-corpus.js";
 
 interface CapturedFile {
   readonly base: string;
@@ -33,7 +33,7 @@ interface CapturedFile {
 }
 
 const captured = JSON.parse(
-  readFileSync(new URL("./__data__/output-digests.json", import.meta.url), "utf8"),
+  readFileSync(new URL("./fixtures/output-digests.json", import.meta.url), "utf8"),
 ) as CapturedFile;
 
 /** Whether the runtime has its own Temporal, which the polyfill then hands over to. */

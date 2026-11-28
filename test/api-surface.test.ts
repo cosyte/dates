@@ -7,7 +7,7 @@
  * `cosyte-api-surface` from `@cosyte/script-utils`, which the `api-surface` script runs, here
  * against the build `test/global-setup.ts` makes fresh before any test file runs.
  *
- * Not under Deno, where nothing is built (see `support/runtime.ts`).
+ * Not under Deno, where nothing is built (see `_helpers/runtime.ts`).
  */
 
 import { spawnSync } from "node:child_process";
@@ -17,8 +17,8 @@ import path from "node:path";
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { packageRoot } from "./support/paths.js";
-import { READS_BUILD, binScript } from "./support/runtime.js";
+import { packageRoot } from "./_helpers/paths.js";
+import { READS_BUILD, binScript } from "./_helpers/runtime.js";
 
 const RECORD = path.join(packageRoot, "release", "public-api.json");
 const DECLARATIONS = path.join(packageRoot, "dist", "index.d.ts");

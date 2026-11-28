@@ -1,7 +1,7 @@
 /**
  * The corpus the output-equivalence test runs over, and the record it takes of one case.
  *
- * Shared by the capture script (`test/support/capture-output-digests.ts`, which runs it against a
+ * Shared by the capture script (`test/_helpers/capture-output-digests.ts`, which runs it against a
  * base ref) and by the test that asserts head against the captured digests
  * (`test/output-equivalence.test.ts`), so the two can never come to disagree about what a case is
  * or what "the outputs" are.

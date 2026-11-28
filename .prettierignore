@@ -1,8 +1,29 @@
+node_modules
+dist
+coverage
+pnpm-lock.yaml
+.tmp
+dist-artifacts
+
 # The API reference, which cosyte-docs-reference (from @cosyte/process) generates from the TSDoc
 # comments in src/. Its --check compares the committed pages with what it writes, byte for byte, so
 # formatting them would make that check fail.
 docs-content/api/
 
+# Written by `pnpm api-surface --write` in JSON.stringify's own layout, so a regeneration never
+# leaves a format failure behind.
+release/public-api*.json
+
+# Written by test/_helpers/capture-output-digests.ts in JSON.stringify's own layout, for the same
+# reason.
+test/fixtures/output-digests.json
+
 # Mutation testing (StrykerJS): the reports and the sandbox it runs in
 reports/
 .stryker-tmp/
+
+# The shared CI, release and mutation workflows check their tooling out inside the workspace for
+# the length of a job. Those checkouts are another repository's files, never formatted here.
+.cosyte-ci-tooling/
+.cosyte-mutation-tooling/
+.cosyte-release-tooling/

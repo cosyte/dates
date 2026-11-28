@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { fencedBlock, readReadme, section } from "./support/readme.js";
-import { runBuiltPackageScript } from "./support/run.js";
-import { READS_BUILD } from "./support/runtime.js";
+import { fencedBlock, readReadme, section } from "./_helpers/readme.js";
+import { runBuiltPackageScript } from "./_helpers/run.js";
+import { READS_BUILD } from "./_helpers/runtime.js";
 
 // Criterion: the README's usage example, executed against the BUILT package,
 // produces the output the README shows, character for character.
@@ -11,7 +11,7 @@ import { READS_BUILD } from "./support/runtime.js";
 // so a usage example that drifts from its output becomes wrong generated code.
 // This test is what stops that: it reads the example out of README.md rather
 // than restating it, so the two cannot diverge without going red. The two cases that run it are
-// skipped under Deno, where there is no build to run (see `support/runtime.ts`).
+// skipped under Deno, where there is no build to run (see `_helpers/runtime.ts`).
 describe("the README usage example", () => {
   const usage = section(readReadme(), "Usage");
   const example = fencedBlock(usage, "js");

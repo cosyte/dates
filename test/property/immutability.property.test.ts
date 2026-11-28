@@ -17,7 +17,7 @@ import {
   assertValidParts,
   validateParts,
 } from "../../src/index.js";
-import { validParts } from "../support/arbitraries.js";
+import { validParts } from "../_helpers/arbitraries.js";
 
 const valid = validParts().map((g) => JSON.stringify(g.parts));
 // A month of 13 makes any generated value invalid, whatever else it states.
