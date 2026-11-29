@@ -49,55 +49,55 @@ const cases: readonly {
   {
     name: "a month out of range",
     value: { year: 1987, month: 77 },
-    code: "out-of-range",
+    code: "DATES_OUT_OF_RANGE",
     planted: ["1987", "77"],
   },
   {
     name: "a day out of range",
     value: { year: 1987, month: 6, day: 83 },
-    code: "out-of-range",
+    code: "DATES_OUT_OF_RANGE",
     planted: ["83"],
   },
   {
     name: "an hour out of range",
     value: { year: 1987, month: 6, day: 4, hour: 47 },
-    code: "out-of-range",
+    code: "DATES_OUT_OF_RANGE",
     planted: ["47"],
   },
   {
     name: "an offset out of range",
     value: { year: 1987, month: 6, day: 4, hour: 8, offsetMinutes: 4567 },
-    code: "out-of-range",
+    code: "DATES_OUT_OF_RANGE",
     planted: ["4567"],
   },
   {
     name: "a year that is not four digits",
     value: { year: 87 },
-    code: "year-not-four-digits",
+    code: "DATES_YEAR_NOT_FOUR_DIGITS",
     planted: ["87"],
   },
   {
     name: "a five-digit year",
     value: { year: 76543 },
-    code: "year-not-four-digits",
+    code: "DATES_YEAR_NOT_FOUR_DIGITS",
     planted: ["76543"],
   },
   {
     name: "a month that is not whole",
     value: { year: 1987, month: 6.375 },
-    code: "not-an-integer",
+    code: "DATES_NOT_AN_INTEGER",
     planted: ["6.375", "375"],
   },
   {
     name: "a month that is not a number",
     value: { year: 1987, month: true },
-    code: "not-a-number",
+    code: "DATES_NOT_A_NUMBER",
     planted: ["true"],
   },
   {
     name: "a fraction out of range",
     value: { year: 1987, month: 6, day: 4, hour: 8, minute: 3, second: 9, fraction: 1.375 },
-    code: "out-of-range",
+    code: "DATES_OUT_OF_RANGE",
     planted: ["1.375", "375"],
   },
   {
@@ -111,31 +111,31 @@ const cases: readonly {
       second: 9,
       fraction: 0.3846153846153846,
     },
-    code: "finer-than-nanosecond",
+    code: "DATES_FINER_THAN_NANOSECOND",
     planted: ["3846"],
   },
   {
     name: "a day the month does not have",
     value: { year: 1987, month: 4, day: 31 },
-    code: "no-such-calendar-date",
+    code: "DATES_NO_SUCH_CALENDAR_DATE",
     planted: ["1987", "April", "31", "30 days"],
   },
   {
     name: "a leap day in a common year",
     value: { year: 1987, month: 2, day: 29 },
-    code: "no-such-calendar-date",
+    code: "DATES_NO_SUCH_CALENDAR_DATE",
     planted: ["1987", "February", "29", "28 days"],
   },
   {
     name: "a number in place of the parts",
     value: 19870604,
-    code: "not-a-parts-object",
+    code: "DATES_NOT_A_PARTS_OBJECT",
     planted: ["19870604"],
   },
   {
     name: "a boolean in place of the parts",
     value: false,
-    code: "not-a-parts-object",
+    code: "DATES_NOT_A_PARTS_OBJECT",
     planted: ["false"],
   },
 ];
@@ -199,11 +199,15 @@ describe("no message quotes a value it was handed", () => {
   it("a text component reaches its code with no part of the text in any diagnostic", () => {
     assertNoDiagnosticPhiLeak({
       slots: [
-        { name: "year", plant: (marker: string) => ({ year: marker }), expectCode: "not-a-number" },
+        {
+          name: "year",
+          plant: (marker: string) => ({ year: marker }),
+          expectCode: "DATES_NOT_A_NUMBER",
+        },
         {
           name: "month",
           plant: (marker: string) => ({ year: 1987, month: marker }),
-          expectCode: "not-a-number",
+          expectCode: "DATES_NOT_A_NUMBER",
         },
         {
           name: "offsetMinutes",
@@ -214,12 +218,12 @@ describe("no message quotes a value it was handed", () => {
             hour: 8,
             offsetMinutes: marker,
           }),
-          expectCode: "not-a-number",
+          expectCode: "DATES_NOT_A_NUMBER",
         },
         {
           name: "the value itself",
           plant: (marker: string) => marker,
-          expectCode: "not-a-parts-object",
+          expectCode: "DATES_NOT_A_PARTS_OBJECT",
         },
       ],
       parse: (raw: unknown) => validateParts(raw),
@@ -286,10 +290,12 @@ describe("no message quotes a value it was handed", () => {
     ] as const) {
       const result = validateParts({ year: 1987, month, day, hour: 47 });
       expect(result.valid ? [] : result.issues.map((issue) => issue.code)).toEqual([
-        "out-of-range",
+        "DATES_OUT_OF_RANGE",
       ]);
     }
     const leap = validateParts({ year: 1988, month: 2, day: 29, hour: 47 });
-    expect(leap.valid ? [] : leap.issues.map((issue) => issue.code)).toEqual(["out-of-range"]);
+    expect(leap.valid ? [] : leap.issues.map((issue) => issue.code)).toEqual([
+      "DATES_OUT_OF_RANGE",
+    ]);
   });
 });

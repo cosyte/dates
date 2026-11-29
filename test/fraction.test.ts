@@ -72,14 +72,14 @@ describe("readFraction, detail finer than a nanosecond is refused, never rounded
   ];
 
   it.each(NEAR_ONE)("refuses %d rather than reading it as a whole second", (fraction) => {
-    expect(reading(fraction)).toBe("finer-than-nanosecond");
+    expect(reading(fraction)).toBe("DATES_FINER_THAN_NANOSECOND");
     expect(nanosecondsOf(fraction)).toBeUndefined();
   });
 
   it.each([0.1234567891, 0.0000000005, 1.5e-9, 1e-12, 5e-324, 0.9999999999])(
     "refuses %d, which no nanosecond count can express",
     (fraction) => {
-      expect(reading(fraction)).toBe("finer-than-nanosecond");
+      expect(reading(fraction)).toBe("DATES_FINER_THAN_NANOSECOND");
     },
   );
 
@@ -98,7 +98,7 @@ describe("readFraction, a fraction that is not a share of one second", () => {
   it.each([1, 1.5, -0.5, -1e-9, Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY])(
     "refuses %d as out of range",
     (fraction) => {
-      expect(reading(fraction)).toBe("out-of-range");
+      expect(reading(fraction)).toBe("DATES_OUT_OF_RANGE");
     },
   );
 

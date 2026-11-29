@@ -52,30 +52,76 @@ export type Precision = (typeof PRECISION_LADDER)[number];
 /** Every component name the contract defines. */
 export type PartName = Precision | "offsetMinutes";
 
-/** What a diagnostic says went wrong. */
-export type IssueCode =
+/**
+ * The code of every issue `validateParts()` reports, one per rule a value can break. The key equals
+ * the value, so `Object.values(DATES_ISSUE_CODES)` lists the whole set. The set may grow in any
+ * release, so keep a default branch.
+ *
+ * @example
+ * ```ts
+ * import { DATES_ISSUE_CODES, validateParts } from "@cosyte/dates";
+ *
+ * const result = validateParts({ year: 2025, month: 2, day: 29 });
+ * const code = result.valid ? undefined : result.issues[0]?.code;
+ * code === DATES_ISSUE_CODES.DATES_NO_SUCH_CALENDAR_DATE; // => true
+ * ```
+ */
+export const DATES_ISSUE_CODES = {
   /** The argument is not a date-parts object at all. */
-  | "not-a-parts-object"
+  DATES_NOT_A_PARTS_OBJECT: "DATES_NOT_A_PARTS_OBJECT",
   /** A more significant component is absent while a less significant one is present. */
-  | "missing-component"
+  DATES_MISSING_COMPONENT: "DATES_MISSING_COMPONENT",
   /** Reading the component threw, so its value could not be seen at all. */
-  | "unreadable"
+  DATES_UNREADABLE: "DATES_UNREADABLE",
   /** The component is present but is not a number. */
-  | "not-a-number"
+  DATES_NOT_A_NUMBER: "DATES_NOT_A_NUMBER",
   /** The component is a number but is `NaN` or infinite. */
-  | "not-finite"
+  DATES_NOT_FINITE: "DATES_NOT_FINITE",
   /** The component must be a whole number and is not. */
-  | "not-an-integer"
+  DATES_NOT_AN_INTEGER: "DATES_NOT_AN_INTEGER",
   /** The component is outside the range the contract gives it. */
-  | "out-of-range"
+  DATES_OUT_OF_RANGE: "DATES_OUT_OF_RANGE",
   /** The year is not four digits. No century window is ever applied. */
-  | "year-not-four-digits"
+  DATES_YEAR_NOT_FOUR_DIGITS: "DATES_YEAR_NOT_FOUR_DIGITS",
   /** The sub-second value carries detail below nanosecond resolution. */
-  | "finer-than-nanosecond"
+  DATES_FINER_THAN_NANOSECOND: "DATES_FINER_THAN_NANOSECOND",
   /** An offset was given for a value that states no time of day. */
-  | "offset-without-time-of-day"
+  DATES_OFFSET_WITHOUT_TIME_OF_DAY: "DATES_OFFSET_WITHOUT_TIME_OF_DAY",
   /** The components are each in range but together denote no real date. */
-  | "no-such-calendar-date";
+  DATES_NO_SUCH_CALENDAR_DATE: "DATES_NO_SUCH_CALENDAR_DATE",
+} as const;
+
+/** What a diagnostic says went wrong, one of the {@link DATES_ISSUE_CODES} values. */
+export type IssueCode = (typeof DATES_ISSUE_CODES)[keyof typeof DATES_ISSUE_CODES];
+
+/**
+ * Each issue code's former kebab-case value, mapped to the code that replaced it. An issue carries
+ * only the new code: this table is for a caller that stored or compares the old strings, to
+ * translate them while they move.
+ *
+ * @deprecated Compare against {@link DATES_ISSUE_CODES} instead. This table is removed in the next
+ * minor release.
+ *
+ * @example
+ * ```ts
+ * import { DATES_LEGACY_ISSUE_CODES } from "@cosyte/dates";
+ *
+ * DATES_LEGACY_ISSUE_CODES["out-of-range"]; // => "DATES_OUT_OF_RANGE"
+ * ```
+ */
+export const DATES_LEGACY_ISSUE_CODES = {
+  "not-a-parts-object": DATES_ISSUE_CODES.DATES_NOT_A_PARTS_OBJECT,
+  "missing-component": DATES_ISSUE_CODES.DATES_MISSING_COMPONENT,
+  unreadable: DATES_ISSUE_CODES.DATES_UNREADABLE,
+  "not-a-number": DATES_ISSUE_CODES.DATES_NOT_A_NUMBER,
+  "not-finite": DATES_ISSUE_CODES.DATES_NOT_FINITE,
+  "not-an-integer": DATES_ISSUE_CODES.DATES_NOT_AN_INTEGER,
+  "out-of-range": DATES_ISSUE_CODES.DATES_OUT_OF_RANGE,
+  "year-not-four-digits": DATES_ISSUE_CODES.DATES_YEAR_NOT_FOUR_DIGITS,
+  "finer-than-nanosecond": DATES_ISSUE_CODES.DATES_FINER_THAN_NANOSECOND,
+  "offset-without-time-of-day": DATES_ISSUE_CODES.DATES_OFFSET_WITHOUT_TIME_OF_DAY,
+  "no-such-calendar-date": DATES_ISSUE_CODES.DATES_NO_SUCH_CALENDAR_DATE,
+} as const satisfies Readonly<Record<string, IssueCode>>;
 
 /** One thing wrong with one component, named. */
 export interface ValidationIssue {

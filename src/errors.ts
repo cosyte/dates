@@ -45,7 +45,7 @@ export type DatesErrorCode = (typeof DATES_ERROR_CODES)[keyof typeof DATES_ERROR
  * try {
  *   toISO({ year: 2025, month: 2, day: 29 });
  * } catch (error) {
- *   if (error instanceof DatePartsError) error.issues[0]?.code; // 'no-such-calendar-date'
+ *   if (error instanceof DatePartsError) error.issues[0]?.code; // 'DATES_NO_SUCH_CALENDAR_DATE'
  * }
  * ```
  */

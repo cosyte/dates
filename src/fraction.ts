@@ -1,4 +1,4 @@
-import { type ValidationIssue } from "./types.js";
+import { DATES_ISSUE_CODES, type ValidationIssue } from "./types.js";
 
 /**
  * Reading a `fraction` as whole nanoseconds, EXACTLY.
@@ -96,14 +96,14 @@ export function fractionIssue(fraction: number): ValidationIssue | undefined {
   if (!Number.isFinite(fraction) || fraction < 0 || fraction >= 1) {
     return {
       component: "fraction",
-      code: "out-of-range",
+      code: DATES_ISSUE_CODES.DATES_OUT_OF_RANGE,
       message: "fraction is a share of one second and must satisfy 0 <= fraction < 1",
     };
   }
   if (nanosecondsOf(fraction) === undefined) {
     return {
       component: "fraction",
-      code: "finer-than-nanosecond",
+      code: DATES_ISSUE_CODES.DATES_FINER_THAN_NANOSECOND,
       message:
         "fraction carries detail finer than one nanosecond, which this package will not round away. One nanosecond is nine decimal places of a second, and it is the finest value Temporal can hold",
     };

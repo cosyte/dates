@@ -69,22 +69,29 @@ Both the `timeZone` and the `offsetMinutes` options were passed for a value with
 `validateParts()` returns one issue per fault, each a
 [`ValidationIssue`](./api/README.md#validationissue) with a `component`, a `code` and a `message`.
 The `component` is the name of the component at fault, or `value` when the argument itself is
-wrong. The type of `code` is [`IssueCode`](./api/README.md#issuecode).
+wrong. The type of `code` is [`IssueCode`](./api/README.md#issuecode), and every code is a key of
+[`DATES_ISSUE_CODES`](./api/README.md#dates_issue_codes), where each key equals its value. The set
+may grow in any release, so keep a default branch.
 
-| Code                         | Component        | Raised when                                                                                       |
-| ---------------------------- | ---------------- | ------------------------------------------------------------------------------------------------- |
-| `not-a-parts-object`         | `value`          | the argument is not an object, or is `null`, an array or a JavaScript `Date`                      |
-| `missing-component`          | the missing one  | there is no `year`, or a more significant component is absent while a less significant one is set |
-| `unreadable`                 | the one read     | reading the component threw, so its value could not be seen                                       |
-| `not-a-number`               | the one at fault | the component is present but is not a number                                                      |
-| `not-finite`                 | the one at fault | the component is `NaN` or infinite                                                                |
-| `not-an-integer`             | the one at fault | the component must be a whole number and is not                                                   |
-| `out-of-range`               | the one at fault | the component is outside its range in [the contract](./date-parts-contract.md#components)         |
-| `year-not-four-digits`       | `year`           | the year is a whole number outside 1000 to 9999; no century window is applied                     |
-| `finer-than-nanosecond`      | `fraction`       | `fraction` has more than nine decimal places; it is not rounded                                   |
-| `offset-without-time-of-day` | `offsetMinutes`  | `offsetMinutes` is set on a value with no `hour`                                                  |
-| `no-such-calendar-date`      | `day`            | each component is in range, but together they name no real date                                   |
+| Code                               | Component        | Raised when                                                                                       |
+| ---------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------- |
+| `DATES_NOT_A_PARTS_OBJECT`         | `value`          | the argument is not an object, or is `null`, an array or a JavaScript `Date`                      |
+| `DATES_MISSING_COMPONENT`          | the missing one  | there is no `year`, or a more significant component is absent while a less significant one is set |
+| `DATES_UNREADABLE`                 | the one read     | reading the component threw, so its value could not be seen                                       |
+| `DATES_NOT_A_NUMBER`               | the one at fault | the component is present but is not a number                                                      |
+| `DATES_NOT_FINITE`                 | the one at fault | the component is `NaN` or infinite                                                                |
+| `DATES_NOT_AN_INTEGER`             | the one at fault | the component must be a whole number and is not                                                   |
+| `DATES_OUT_OF_RANGE`               | the one at fault | the component is outside its range in [the contract](./date-parts-contract.md#components)         |
+| `DATES_YEAR_NOT_FOUR_DIGITS`       | `year`           | the year is a whole number outside 1000 to 9999; no century window is applied                     |
+| `DATES_FINER_THAN_NANOSECOND`      | `fraction`       | `fraction` has more than nine decimal places; it is not rounded                                   |
+| `DATES_OFFSET_WITHOUT_TIME_OF_DAY` | `offsetMinutes`  | `offsetMinutes` is set on a value with no `hour`                                                  |
+| `DATES_NO_SUCH_CALENDAR_DATE`      | `day`            | each component is in range, but together they name no real date                                   |
 
 No message quotes the value: a message names the component at fault and the rule it broke, and a
-`no-such-calendar-date` message names neither the day, the month, nor the year. The message of a
+`DATES_NO_SUCH_CALENDAR_DATE` message names neither the day, the month, nor the year. The message of a
 `DatePartsError` joins its issues' messages. The `component` and `code` of an issue carry no value.
+
+Up to 0.1.7 the codes were kebab-case (`out-of-range` is now `DATES_OUT_OF_RANGE`). The
+deprecated [`DATES_LEGACY_ISSUE_CODES`](./api/README.md#dates_legacy_issue_codes) maps each old
+value to its new code, for a caller that stored the old strings. An issue carries only the new
+code, and the table is removed in the next minor release.

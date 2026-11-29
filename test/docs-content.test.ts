@@ -347,12 +347,9 @@ function tableAfter(markdown: string, heading: string): string[][] {
 /** A cell's code span, without its ticks. */
 const code = (cell: string | undefined): string => /^`([^`]+)`/.exec(cell ?? "")?.[1] ?? "";
 
-/** The string members of the `IssueCode` union, read from the source. */
+/** Every issue code the package exports. */
 function issueCodes(): string[] {
-  const source = readFileSync(join(root, "src", "types.ts"), "utf8");
-  const start = source.indexOf("export type IssueCode =");
-  const end = source.indexOf(";", start);
-  return [...source.slice(start, end).matchAll(/\|\s*"([a-z-]+)"/g)].map((m) => m[1] ?? "");
+  return Object.values(api.DATES_ISSUE_CODES);
 }
 
 describe("the errors and issue codes page", () => {

@@ -1,6 +1,7 @@
 import { DatePartsError } from "./errors.js";
 import { fractionIssue, nanosecondsOf } from "./fraction.js";
 import {
+  DATES_ISSUE_CODES,
   PRECISION_LADDER,
   type DateParts,
   type InvalidPartsResult,
@@ -100,7 +101,7 @@ function readPart(source: Record<string, unknown>, name: PartName): Reading {
   } catch {
     return {
       component: name,
-      code: "unreadable",
+      code: DATES_ISSUE_CODES.DATES_UNREADABLE,
       message: `${name} could not be read: the property threw when accessed, so this package cannot see what value it holds and will not guess one`,
     };
   }
@@ -111,7 +112,7 @@ function readPart(source: Record<string, unknown>, name: PartName): Reading {
   if (typeof raw !== "number") {
     return {
       component: name,
-      code: "not-a-number",
+      code: DATES_ISSUE_CODES.DATES_NOT_A_NUMBER,
       message: `${name} must be a number; received ${describe(raw)}`,
     };
   }
@@ -119,7 +120,7 @@ function readPart(source: Record<string, unknown>, name: PartName): Reading {
   if (!Number.isFinite(raw)) {
     return {
       component: name,
-      code: "not-finite",
+      code: DATES_ISSUE_CODES.DATES_NOT_FINITE,
       message: `${name} must be a finite number, not NaN or an infinity`,
     };
   }
@@ -129,7 +130,7 @@ function readPart(source: Record<string, unknown>, name: PartName): Reading {
   if (!Number.isInteger(raw)) {
     return {
       component: name,
-      code: "not-an-integer",
+      code: DATES_ISSUE_CODES.DATES_NOT_AN_INTEGER,
       message: `${name} must be a whole number`,
     };
   }
@@ -139,12 +140,12 @@ function readPart(source: Record<string, unknown>, name: PartName): Reading {
   return name === "year"
     ? {
         component: "year",
-        code: "year-not-four-digits",
+        code: DATES_ISSUE_CODES.DATES_YEAR_NOT_FOUR_DIGITS,
         message: `year must be a four-digit year in ${String(low)} to ${String(high)}. This package applies no century window and never interprets a two-digit year`,
       }
     : {
         component: name,
-        code: "out-of-range",
+        code: DATES_ISSUE_CODES.DATES_OUT_OF_RANGE,
         message: `${name} must be an integer in ${String(low)} to ${String(high)}${RANGE_NOTES[name] ?? ""}`,
       };
 }
@@ -196,7 +197,7 @@ export function inspectParts(value: unknown): number | ValidationIssue[] {
     return [
       {
         component: "value",
-        code: "not-a-parts-object",
+        code: DATES_ISSUE_CODES.DATES_NOT_A_PARTS_OBJECT,
         message: `a date-parts value must be an object carrying the components the contract names; received ${describe(value)}`,
       },
     ];
@@ -206,7 +207,7 @@ export function inspectParts(value: unknown): number | ValidationIssue[] {
     return [
       {
         component: "value",
-        code: "not-a-parts-object",
+        code: DATES_ISSUE_CODES.DATES_NOT_A_PARTS_OBJECT,
         message:
           "a JavaScript Date is an absolute instant, not a date-parts value: it cannot express a year-only or month-only date, and it carries no offset of its own. Pass the parts the parser returned",
       },
@@ -217,7 +218,7 @@ export function inspectParts(value: unknown): number | ValidationIssue[] {
     return [
       {
         component: "value",
-        code: "not-a-parts-object",
+        code: DATES_ISSUE_CODES.DATES_NOT_A_PARTS_OBJECT,
         message:
           "a date-parts value must be an object with named components; received an array, whose positions this package will not guess at",
       },
@@ -282,7 +283,7 @@ export function inspectParts(value: unknown): number | ValidationIssue[] {
   if (deepest < 0) {
     issues.push({
       component: "year",
-      code: "missing-component",
+      code: DATES_ISSUE_CODES.DATES_MISSING_COMPONENT,
       message:
         "year is missing: a date-parts value must carry at least a year, and this package never infers one",
     });
@@ -292,7 +293,7 @@ export function inspectParts(value: unknown): number | ValidationIssue[] {
       if (isPresent(readings[index])) continue;
       issues.push({
         component: PRECISION_LADDER[index] as Precision,
-        code: "missing-component",
+        code: DATES_ISSUE_CODES.DATES_MISSING_COMPONENT,
         message: `${PRECISION_LADDER[index] as Precision} is missing while ${deepestName} is present: components run from year downward with no gaps, and this package never infers the one you left out`,
       });
     }
@@ -301,7 +302,7 @@ export function inspectParts(value: unknown): number | ValidationIssue[] {
   if (offsetMinutes !== undefined && hour === undefined) {
     issues.push({
       component: "offsetMinutes",
-      code: "offset-without-time-of-day",
+      code: DATES_ISSUE_CODES.DATES_OFFSET_WITHOUT_TIME_OF_DAY,
       message:
         "offsetMinutes is present but the value states no time of day: an offset qualifies a clock time, it cannot be rendered without one, and dropping it silently is not an option this package takes",
     });
@@ -391,7 +392,7 @@ function checkCalendarDate(
   // birth into a message.
   issues.push({
     component: "day",
-    code: "no-such-calendar-date",
+    code: DATES_ISSUE_CODES.DATES_NO_SUCH_CALENDAR_DATE,
     message:
       "day does not exist: it is past the last day of its month in the proleptic Gregorian calendar, in which a leap year adds one day to the second month",
   });
