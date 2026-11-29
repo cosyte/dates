@@ -1,6 +1,9 @@
+import { sortedCodeSet } from "@cosyte/test-utils";
 import { describe, expect, it } from "vitest";
 
 import {
+  DATES_ISSUE_CODES,
+  DATES_LEGACY_ISSUE_CODES,
   DatePartsError,
   assertValidParts,
   isValidParts,
@@ -58,27 +61,27 @@ describe("validateParts, real and impossible dates", () => {
 
   it("rejects month 13, naming the component and its range", () => {
     const issue = issueFor({ year: 1988, month: 13 }, "month");
-    expect(issue.code).toBe("out-of-range");
+    expect(issue.code).toBe("DATES_OUT_OF_RANGE");
     expect(issue.message).toContain("month");
     expect(issue.message).toContain("1 to 12");
   });
 
   it("rejects day 0, naming the component and its range", () => {
     const issue = issueFor({ year: 1988, month: 5, day: 0 }, "day");
-    expect(issue.code).toBe("out-of-range");
+    expect(issue.code).toBe("DATES_OUT_OF_RANGE");
     expect(issue.message).toContain("day");
     expect(issue.message).toContain("1 to 31");
   });
 
   it("rejects 2025-02-29, naming the calendar rule it broke", () => {
     const issue = issueFor({ year: 2025, month: 2, day: 29 }, "day");
-    expect(issue.code).toBe("no-such-calendar-date");
+    expect(issue.code).toBe("DATES_NO_SUCH_CALENDAR_DATE");
     expect(issue.message).toBe(NO_SUCH_DATE);
   });
 
   it("rejects hour 24, naming the component and its range", () => {
     const issue = issueFor({ year: 1988, month: 5, day: 7, hour: 24 }, "hour");
-    expect(issue.code).toBe("out-of-range");
+    expect(issue.code).toBe("DATES_OUT_OF_RANGE");
     expect(issue.message).toContain("hour");
     expect(issue.message).toContain("0 to 23");
   });
@@ -91,13 +94,13 @@ describe("validateParts, real and impossible dates", () => {
 
   it("rejects 2024-02-30, past the leap day of a leap year", () => {
     const issue = issueFor({ year: 2024, month: 2, day: 30 }, "day");
-    expect(issue.code).toBe("no-such-calendar-date");
+    expect(issue.code).toBe("DATES_NO_SUCH_CALENDAR_DATE");
     expect(issue.message).toBe(NO_SUCH_DATE);
   });
 
   it("rejects a 31st in a 30-day month", () => {
     const issue = issueFor({ year: 2025, month: 9, day: 31 }, "day");
-    expect(issue.code).toBe("no-such-calendar-date");
+    expect(issue.code).toBe("DATES_NO_SUCH_CALENDAR_DATE");
     expect(issue.message).toBe(NO_SUCH_DATE);
   });
 
@@ -115,7 +118,7 @@ describe("validateParts, real and impossible dates", () => {
       { year: 2025, month: 1, day: 1, hour: 0, offsetMinutes: 1440 },
       "offsetMinutes",
     );
-    expect(issue.code).toBe("out-of-range");
+    expect(issue.code).toBe("DATES_OUT_OF_RANGE");
     expect(issue.message).toContain("-1439 to 1439");
     expect(issue.message).toContain("1439");
   });
@@ -126,13 +129,13 @@ describe("validateParts, real and impossible dates", () => {
         { year: 2025, month: 1, day: 1, hour: 0, minute: 0, second: 0, fraction: 1 },
         "fraction",
       ).code,
-    ).toBe("out-of-range");
+    ).toBe("DATES_OUT_OF_RANGE");
     expect(
       issueFor(
         { year: 2025, month: 1, day: 1, hour: 0, minute: 0, second: 0, fraction: -0.5 },
         "fraction",
       ).code,
-    ).toBe("out-of-range");
+    ).toBe("DATES_OUT_OF_RANGE");
   });
 });
 
@@ -141,19 +144,19 @@ describe("validateParts, real and impossible dates", () => {
 describe("validateParts, contiguity", () => {
   it("rejects a day with no month, naming month", () => {
     const issue = issueFor({ year: 1988, day: 7 }, "month");
-    expect(issue.code).toBe("missing-component");
+    expect(issue.code).toBe("DATES_MISSING_COMPONENT");
     expect(issue.message).toContain("month is missing");
   });
 
   it("rejects a month with no year, naming year", () => {
     const issue = issueFor({ month: 5, day: 7 }, "year");
-    expect(issue.code).toBe("missing-component");
+    expect(issue.code).toBe("DATES_MISSING_COMPONENT");
     expect(issue.message).toContain("year is missing");
   });
 
   it("rejects a minute with no hour, naming hour", () => {
     const issue = issueFor({ year: 1988, month: 5, day: 7, minute: 45 }, "hour");
-    expect(issue.code).toBe("missing-component");
+    expect(issue.code).toBe("DATES_MISSING_COMPONENT");
     expect(issue.message).toContain("hour is missing");
   });
 
@@ -162,18 +165,18 @@ describe("validateParts, contiguity", () => {
       { year: 1988, month: 5, day: 7, hour: 1, minute: 2, fraction: 0.5 },
       "second",
     );
-    expect(issue.code).toBe("missing-component");
+    expect(issue.code).toBe("DATES_MISSING_COMPONENT");
   });
 
   it("rejects an empty object, naming the missing year", () => {
     const issue = issueFor({}, "year");
-    expect(issue.code).toBe("missing-component");
+    expect(issue.code).toBe("DATES_MISSING_COMPONENT");
     expect(issue.message).toContain("at least a year");
   });
 
   it("rejects an offset with no time of day, because dropping it would be silent", () => {
     const issue = issueFor({ year: 1988, month: 5, day: 7, offsetMinutes: 0 }, "offsetMinutes");
-    expect(issue.code).toBe("offset-without-time-of-day");
+    expect(issue.code).toBe("DATES_OFFSET_WITHOUT_TIME_OF_DAY");
   });
 
   it("infers nothing: an invalid result carries no parts to read", () => {
@@ -199,7 +202,10 @@ describe("validateParts, four-digit years only", () => {
     for (let year = -50; year < 1000; year += 1) {
       const result = validateParts({ year });
       if (result.valid) accepted.push(year);
-      else if (year >= 0 && !result.issues.some((issue) => issue.code === "year-not-four-digits")) {
+      else if (
+        year >= 0 &&
+        !result.issues.some((issue) => issue.code === "DATES_YEAR_NOT_FOUR_DIGITS")
+      ) {
         throw new Error(`year ${String(year)} was rejected for the wrong reason`);
       }
     }
@@ -216,7 +222,7 @@ describe("validateParts, four-digit years only", () => {
 
   it("names the refusal rather than picking a century", () => {
     const issue = issueFor({ year: 88, month: 5, day: 7 }, "year");
-    expect(issue.code).toBe("year-not-four-digits");
+    expect(issue.code).toBe("DATES_YEAR_NOT_FOUR_DIGITS");
     expect(issue.message).toContain("four-digit year in 1000 to 9999");
     expect(issue.message).toContain("never interprets a two-digit year");
     expect(issue.message).not.toContain("1988");
@@ -274,16 +280,18 @@ describe("validateParts, hostile input", () => {
 
   it("says what a JavaScript Date is, rather than complaining about a missing year", () => {
     const issue = issueFor(new Date(0), "value");
-    expect(issue.code).toBe("not-a-parts-object");
+    expect(issue.code).toBe("DATES_NOT_A_PARTS_OBJECT");
     expect(issue.message).toContain("absolute instant");
   });
 
   it("rejects a fraction finer than a nanosecond rather than rounding it away", () => {
     const base = { year: 2024, month: 1, day: 1, hour: 0, minute: 0, second: 0 };
     expect(issueFor({ ...base, fraction: 0.1234567891 }, "fraction").code).toBe(
-      "finer-than-nanosecond",
+      "DATES_FINER_THAN_NANOSECOND",
     );
-    expect(issueFor({ ...base, fraction: 1e-12 }, "fraction").code).toBe("finer-than-nanosecond");
+    expect(issueFor({ ...base, fraction: 1e-12 }, "fraction").code).toBe(
+      "DATES_FINER_THAN_NANOSECOND",
+    );
     expect(validateParts({ ...base, fraction: 0.123456789 })).toMatchObject({ valid: true });
   });
 
@@ -297,12 +305,12 @@ describe("validateParts, hostile input", () => {
       0.999999999999, 0.9999999999999, 0.99999999999999, 0.999999999999999, 0.9999999999999999,
     ]) {
       const issue = issueFor({ ...base, fraction }, "fraction");
-      expect(issue.code).toBe("finer-than-nanosecond");
+      expect(issue.code).toBe("DATES_FINER_THAN_NANOSECOND");
       expect(issue.message).toContain("finer than one nanosecond");
     }
     // The neighbours either side of the refusal both behave.
     expect(validateParts({ ...base, fraction: 0.999999999 })).toMatchObject({ valid: true });
-    expect(issueFor({ ...base, fraction: 1 }, "fraction").code).toBe("out-of-range");
+    expect(issueFor({ ...base, fraction: 1 }, "fraction").code).toBe("DATES_OUT_OF_RANGE");
   });
 
   it("reports every fault, not only the first", () => {
@@ -330,7 +338,7 @@ describe("validateParts, hostile input", () => {
     expect(result.valid).toBe(false);
     if (result.valid) return;
     const issue = result.issues.find((candidate) => candidate.component === "year");
-    expect(issue?.code).toBe("unreadable");
+    expect(issue?.code).toBe("DATES_UNREADABLE");
     expect(issue?.message).toContain("threw when accessed");
     expect(issue?.message).toContain("will not guess");
   });
@@ -400,7 +408,7 @@ describe("validateParts, a component of the wrong type", () => {
     ["null", null],
   ])("names %s by its kind, never by its contents", (kind, month) => {
     const issue = issueFor({ year: 1988, month }, "month");
-    expect(issue.code).toBe("not-a-number");
+    expect(issue.code).toBe("DATES_NOT_A_NUMBER");
     expect(issue.message).toBe(`month must be a number; received ${kind}`);
   });
 });
@@ -456,5 +464,60 @@ describe("validateParts, the parts it returns", () => {
     ]);
     expect(result.parts).toEqual(value);
     expect(result.parts).not.toBe(value);
+  });
+});
+
+describe("the issue codes", () => {
+  it("are the reviewed set, each key equal to its value", () => {
+    // A change here is a change to the public API: adding a code needs nothing from a caller,
+    // renaming or removing one does.
+    expect(sortedCodeSet(DATES_ISSUE_CODES)).toMatchInlineSnapshot(`
+      [
+        "DATES_FINER_THAN_NANOSECOND",
+        "DATES_MISSING_COMPONENT",
+        "DATES_NOT_AN_INTEGER",
+        "DATES_NOT_A_NUMBER",
+        "DATES_NOT_A_PARTS_OBJECT",
+        "DATES_NOT_FINITE",
+        "DATES_NO_SUCH_CALENDAR_DATE",
+        "DATES_OFFSET_WITHOUT_TIME_OF_DAY",
+        "DATES_OUT_OF_RANGE",
+        "DATES_UNREADABLE",
+        "DATES_YEAR_NOT_FOUR_DIGITS",
+      ]
+    `);
+    for (const [key, value] of Object.entries(DATES_ISSUE_CODES)) expect(value).toBe(key);
+  });
+
+  it("map each former kebab-case value to the code that replaced it, one to one", () => {
+    expect(DATES_LEGACY_ISSUE_CODES).toMatchInlineSnapshot(`
+      {
+        "finer-than-nanosecond": "DATES_FINER_THAN_NANOSECOND",
+        "missing-component": "DATES_MISSING_COMPONENT",
+        "no-such-calendar-date": "DATES_NO_SUCH_CALENDAR_DATE",
+        "not-a-number": "DATES_NOT_A_NUMBER",
+        "not-a-parts-object": "DATES_NOT_A_PARTS_OBJECT",
+        "not-an-integer": "DATES_NOT_AN_INTEGER",
+        "not-finite": "DATES_NOT_FINITE",
+        "offset-without-time-of-day": "DATES_OFFSET_WITHOUT_TIME_OF_DAY",
+        "out-of-range": "DATES_OUT_OF_RANGE",
+        "unreadable": "DATES_UNREADABLE",
+        "year-not-four-digits": "DATES_YEAR_NOT_FOUR_DIGITS",
+      }
+    `);
+    const replaced = Object.values(DATES_LEGACY_ISSUE_CODES);
+    expect([...replaced].sort()).toEqual(sortedCodeSet(DATES_ISSUE_CODES));
+    for (const [old, code] of Object.entries(DATES_LEGACY_ISSUE_CODES)) {
+      expect(code).toBe(`DATES_${old.toUpperCase().replaceAll("-", "_")}`);
+    }
+  });
+
+  it("are what validation emits", () => {
+    expect(issueFor({ year: 2025, month: 2, day: 29 }, "day").code).toBe(
+      DATES_ISSUE_CODES.DATES_NO_SUCH_CALENDAR_DATE,
+    );
+    expect(issueFor({ year: 2025, month: 13 }, "month").code).toBe(
+      DATES_ISSUE_CODES.DATES_OUT_OF_RANGE,
+    );
   });
 });

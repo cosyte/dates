@@ -50,11 +50,11 @@ for (const { event, at } of [...clinic, ...lab]) {
 
 const transfer = validateParts({ year: 2026, month: 11, day: 1, hour: 24, minute: 5 });
 transfer.valid; // => false
-transfer.valid ? [] : transfer.issues.map((issue) => issue.code); // => ["out-of-range"]
+transfer.valid ? [] : transfer.issues.map((issue) => issue.code); // => ["DATES_OUT_OF_RANGE"]
 ```
 
 Five values are valid at minute precision. The transfer order says hour 24, which the contract
-does not allow, so `validateParts()` reports `out-of-range` on `hour`. We do not fix it by guessing
+does not allow, so `validateParts()` reports `DATES_OUT_OF_RANGE` on `hour`. We do not fix it by guessing
 that the sender meant midnight on the next day: we set it aside and ask the clinic.
 
 ## Step 2: put each value on the timeline

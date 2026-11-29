@@ -72,17 +72,17 @@ See [`RangeError`](./errors-and-issue-codes.md#rangeerror) and
 The value broke the contract. Read `error.issues`, or `result.issues` from `validateParts()`: each
 names the component and the code. The ones that surprise people most:
 
-- **`year-not-four-digits` on a year such as 88.** The source sent a two-digit year. The package
+- **`DATES_YEAR_NOT_FOUR_DIGITS` on a year such as 88.** The source sent a two-digit year. The package
   never picks a century; get the full year from the source.
-- **`out-of-range` on `month` with the value 0.** The month came from JavaScript's `Date.getMonth()`
+- **`DATES_OUT_OF_RANGE` on `month` with the value 0.** The month came from JavaScript's `Date.getMonth()`
   or another source that counts from 0. Months here run from 1 to 12, so add 1.
-- **`no-such-calendar-date`.** A day such as 29 February 2025 or 31 April. The date does not exist;
+- **`DATES_NO_SUCH_CALENDAR_DATE`.** A day such as 29 February 2025 or 31 April. The date does not exist;
   nothing rolls it over into the next month.
-- **`missing-component`.** A component is set while a more significant one is absent, such as a
+- **`DATES_MISSING_COMPONENT`.** A component is set while a more significant one is absent, such as a
   `minute` with no `hour`.
-- **`offset-without-time-of-day`.** An `offsetMinutes` on a value with no `hour`. Drop the offset
+- **`DATES_OFFSET_WITHOUT_TIME_OF_DAY`.** An `offsetMinutes` on a value with no `hour`. Drop the offset
   yourself if the source attached it to a calendar date by mistake.
-- **`finer-than-nanosecond`.** A `fraction` with more than nine decimal places. Cut it to whole
+- **`DATES_FINER_THAN_NANOSECOND`.** A `fraction` with more than nine decimal places. Cut it to whole
   nanoseconds at the source if that is what the sender meant.
 
 Every code is in [Issue codes](./errors-and-issue-codes.md#issue-codes), and
@@ -112,7 +112,7 @@ second polyfill or a native `Temporal`. Two implementations do not share `instan
 ## Logging
 
 No message quotes the value it was handed. A validation message names the component at fault and
-the rule it broke (`month must be an integer in 1 to 12 ...`); a `no-such-calendar-date` message
+the rule it broke (`month must be an integer in 1 to 12 ...`); a `DATES_NO_SUCH_CALENDAR_DATE` message
 names neither the day, the month, nor the year; and an `AmbiguousLocalTimeError` message names the
 zone you passed and never the local time. The `component` and `code` of an issue carry no value at
 all.

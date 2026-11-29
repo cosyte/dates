@@ -183,8 +183,8 @@ sub-second down to one nanosecond, and a signed offset in minutes.
 
 `fraction` must be a whole number of nanoseconds, which is nine decimal places of
 a second and Temporal's own floor. A value carrying finer detail is REFUSED with
-`finer-than-nanosecond` rather than rounded to fit, because a silent round is the
-class of change this package exists to not make.
+`DATES_FINER_THAN_NANOSECOND` rather than rounded to fit, because a silent round
+is the class of change this package exists to not make.
 
 Known NOT handled, deliberately: two-digit years, leap seconds, calendars other
 than the proleptic Gregorian, years outside 1000 to 9999, sub-second detail finer

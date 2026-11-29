@@ -34,7 +34,7 @@ result.valid; // => false
 const faults = result.valid
   ? []
   : result.issues.map((issue) => `${issue.component}: ${issue.code}`);
-faults; // => ["year: year-not-four-digits", "month: out-of-range", "day: out-of-range"]
+faults; // => ["year: DATES_YEAR_NOT_FOUR_DIGITS", "month: DATES_OUT_OF_RANGE", "day: DATES_OUT_OF_RANGE"]
 ```
 
 Branch on `result.valid` before you read `parts` or `issues`: TypeScript narrows the result to
@@ -72,7 +72,7 @@ try {
 } catch (error) {
   if (error instanceof DatePartsError) codes = error.issues.map((issue) => issue.code);
 }
-codes; // => ["no-such-calendar-date"]
+codes; // => ["DATES_NO_SUCH_CALENDAR_DATE"]
 ```
 
 Every converter (`toISO`, `toTemporal`, `toZonedDateTime`, `toInstant`) and `precisionOf` validates

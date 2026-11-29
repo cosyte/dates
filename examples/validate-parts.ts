@@ -25,7 +25,11 @@ const broken = validateParts({ year: 88, month: 13, day: 40 });
 assert.ok(!broken.valid);
 const faults = broken.issues.map((issue) => `${issue.component}:${issue.code}`);
 console.log("faults:", faults.join(", "));
-assert.deepEqual(faults, ["year:year-not-four-digits", "month:out-of-range", "day:out-of-range"]);
+assert.deepEqual(faults, [
+  "year:DATES_YEAR_NOT_FOUR_DIGITS",
+  "month:DATES_OUT_OF_RANGE",
+  "day:DATES_OUT_OF_RANGE",
+]);
 
 // A day that does not exist is refused, never rolled over into March.
 const input: unknown = { year: 2025, month: 2, day: 29 };
@@ -38,7 +42,7 @@ try {
 } catch (error) {
   assert.ok(error instanceof DatePartsError);
   console.log("refused:", error.issues[0]?.code);
-  assert.equal(error.issues[0]?.code, "no-such-calendar-date");
+  assert.equal(error.issues[0]?.code, "DATES_NO_SUCH_CALENDAR_DATE");
 }
 
 console.log("validate-parts: ok");

@@ -24,7 +24,7 @@
  */
 export const VERSION: string = "0.1.7";
 
-export { PRECISION_LADDER } from "./types.js";
+export { DATES_ISSUE_CODES, DATES_LEGACY_ISSUE_CODES, PRECISION_LADDER } from "./types.js";
 export type {
   DateParts,
   IssueCode,

@@ -31,18 +31,18 @@ A value is valid when every one of these holds. Each rule names the issue code t
 [Errors and issue codes](./errors-and-issue-codes.md#issue-codes) lists them all.
 
 - The value is an object with named components: not `null`, not a string, not an array, and not a
-  JavaScript `Date` (`not-a-parts-object`).
-- It has a `year` (`missing-component`).
+  JavaScript `Date` (`DATES_NOT_A_PARTS_OBJECT`).
+- It has a `year` (`DATES_MISSING_COMPONENT`).
 - Components run from `year` down to the least significant one present with no gap: a `day` needs a
-  `month`, a `minute` needs an `hour`, a `fraction` needs a `second` (`missing-component`).
-- Each component is a number (`not-a-number`), finite (`not-finite`), a whole number where the table
-  says so (`not-an-integer`), and in its range (`out-of-range`; `year-not-four-digits` for a year).
-- A `fraction` has at most nine decimal places, one nanosecond (`finer-than-nanosecond`).
-- An `offsetMinutes` comes with at least an `hour` (`offset-without-time-of-day`).
+  `month`, a `minute` needs an `hour`, a `fraction` needs a `second` (`DATES_MISSING_COMPONENT`).
+- Each component is a number (`DATES_NOT_A_NUMBER`), finite (`DATES_NOT_FINITE`), a whole number where the table
+  says so (`DATES_NOT_AN_INTEGER`), and in its range (`DATES_OUT_OF_RANGE`; `DATES_YEAR_NOT_FOUR_DIGITS` for a year).
+- A `fraction` has at most nine decimal places, one nanosecond (`DATES_FINER_THAN_NANOSECOND`).
+- An `offsetMinutes` comes with at least an `hour` (`DATES_OFFSET_WITHOUT_TIME_OF_DAY`).
 - The `year`, `month` and `day` together name a real date in the proleptic Gregorian calendar, in
   which a year is a leap year when it divides by 4, except a century that does not divide by 400
-  (`no-such-calendar-date`).
-- Reading a component does not throw (`unreadable`).
+  (`DATES_NO_SUCH_CALENDAR_DATE`).
+- Reading a component does not throw (`DATES_UNREADABLE`).
 
 And how a value is read:
 

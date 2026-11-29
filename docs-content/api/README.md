@@ -69,7 +69,7 @@ and a conversion never returns a coerced or clamped stand-in.
 try {
   toISO({ year: 2025, month: 2, day: 29 });
 } catch (error) {
-  if (error instanceof DatePartsError) error.issues[0]?.code; // 'no-such-calendar-date'
+  if (error instanceof DatePartsError) error.issues[0]?.code; // 'DATES_NO_SUCH_CALENDAR_DATE'
 }
 ```
 
@@ -402,9 +402,9 @@ The code an error of this package carries, one of the [DATES\_ERROR\_CODES](#dat
 
 ### IssueCode
 
-> **IssueCode** = `"not-a-parts-object"` \| `"missing-component"` \| `"unreadable"` \| `"not-a-number"` \| `"not-finite"` \| `"not-an-integer"` \| `"out-of-range"` \| `"year-not-four-digits"` \| `"finer-than-nanosecond"` \| `"offset-without-time-of-day"` \| `"no-such-calendar-date"`
+> **IssueCode** = *typeof* [`DATES_ISSUE_CODES`](#dates_issue_codes)\[keyof *typeof* [`DATES_ISSUE_CODES`](#dates_issue_codes)\]
 
-What a diagnostic says went wrong.
+What a diagnostic says went wrong, one of the [DATES\_ISSUE\_CODES](#dates_issue_codes) values.
 
 ***
 
@@ -487,6 +487,163 @@ try {
   if (error instanceof Error && "code" in error) code = String(error.code);
 }
 code === DATES_ERROR_CODES.DATES_INVALID_PARTS; // => true
+```
+
+***
+
+### DATES\_ISSUE\_CODES
+
+> `const` **DATES\_ISSUE\_CODES**: `object`
+
+The code of every issue `validateParts()` reports, one per rule a value can break. The key equals
+the value, so `Object.values(DATES_ISSUE_CODES)` lists the whole set. The set may grow in any
+release, so keep a default branch.
+
+#### Type Declaration
+
+##### DATES\_FINER\_THAN\_NANOSECOND
+
+> `readonly` **DATES\_FINER\_THAN\_NANOSECOND**: `"DATES_FINER_THAN_NANOSECOND"` = `"DATES_FINER_THAN_NANOSECOND"`
+
+The sub-second value carries detail below nanosecond resolution.
+
+##### DATES\_MISSING\_COMPONENT
+
+> `readonly` **DATES\_MISSING\_COMPONENT**: `"DATES_MISSING_COMPONENT"` = `"DATES_MISSING_COMPONENT"`
+
+A more significant component is absent while a less significant one is present.
+
+##### DATES\_NO\_SUCH\_CALENDAR\_DATE
+
+> `readonly` **DATES\_NO\_SUCH\_CALENDAR\_DATE**: `"DATES_NO_SUCH_CALENDAR_DATE"` = `"DATES_NO_SUCH_CALENDAR_DATE"`
+
+The components are each in range but together denote no real date.
+
+##### DATES\_NOT\_A\_NUMBER
+
+> `readonly` **DATES\_NOT\_A\_NUMBER**: `"DATES_NOT_A_NUMBER"` = `"DATES_NOT_A_NUMBER"`
+
+The component is present but is not a number.
+
+##### DATES\_NOT\_A\_PARTS\_OBJECT
+
+> `readonly` **DATES\_NOT\_A\_PARTS\_OBJECT**: `"DATES_NOT_A_PARTS_OBJECT"` = `"DATES_NOT_A_PARTS_OBJECT"`
+
+The argument is not a date-parts object at all.
+
+##### DATES\_NOT\_AN\_INTEGER
+
+> `readonly` **DATES\_NOT\_AN\_INTEGER**: `"DATES_NOT_AN_INTEGER"` = `"DATES_NOT_AN_INTEGER"`
+
+The component must be a whole number and is not.
+
+##### DATES\_NOT\_FINITE
+
+> `readonly` **DATES\_NOT\_FINITE**: `"DATES_NOT_FINITE"` = `"DATES_NOT_FINITE"`
+
+The component is a number but is `NaN` or infinite.
+
+##### DATES\_OFFSET\_WITHOUT\_TIME\_OF\_DAY
+
+> `readonly` **DATES\_OFFSET\_WITHOUT\_TIME\_OF\_DAY**: `"DATES_OFFSET_WITHOUT_TIME_OF_DAY"` = `"DATES_OFFSET_WITHOUT_TIME_OF_DAY"`
+
+An offset was given for a value that states no time of day.
+
+##### DATES\_OUT\_OF\_RANGE
+
+> `readonly` **DATES\_OUT\_OF\_RANGE**: `"DATES_OUT_OF_RANGE"` = `"DATES_OUT_OF_RANGE"`
+
+The component is outside the range the contract gives it.
+
+##### DATES\_UNREADABLE
+
+> `readonly` **DATES\_UNREADABLE**: `"DATES_UNREADABLE"` = `"DATES_UNREADABLE"`
+
+Reading the component threw, so its value could not be seen at all.
+
+##### DATES\_YEAR\_NOT\_FOUR\_DIGITS
+
+> `readonly` **DATES\_YEAR\_NOT\_FOUR\_DIGITS**: `"DATES_YEAR_NOT_FOUR_DIGITS"` = `"DATES_YEAR_NOT_FOUR_DIGITS"`
+
+The year is not four digits. No century window is ever applied.
+
+#### Example
+
+```ts
+import { DATES_ISSUE_CODES, validateParts } from "@cosyte/dates";
+
+const result = validateParts({ year: 2025, month: 2, day: 29 });
+const code = result.valid ? undefined : result.issues[0]?.code;
+code === DATES_ISSUE_CODES.DATES_NO_SUCH_CALENDAR_DATE; // => true
+```
+
+***
+
+### ~~DATES\_LEGACY\_ISSUE\_CODES~~
+
+> `const` **DATES\_LEGACY\_ISSUE\_CODES**: `object`
+
+Each issue code's former kebab-case value, mapped to the code that replaced it. An issue carries
+only the new code: this table is for a caller that stored or compares the old strings, to
+translate them while they move.
+
+#### Type Declaration
+
+##### ~~finer-than-nanosecond~~
+
+> `readonly` **finer-than-nanosecond**: `"DATES_FINER_THAN_NANOSECOND"` = `DATES_ISSUE_CODES.DATES_FINER_THAN_NANOSECOND`
+
+##### ~~missing-component~~
+
+> `readonly` **missing-component**: `"DATES_MISSING_COMPONENT"` = `DATES_ISSUE_CODES.DATES_MISSING_COMPONENT`
+
+##### ~~no-such-calendar-date~~
+
+> `readonly` **no-such-calendar-date**: `"DATES_NO_SUCH_CALENDAR_DATE"` = `DATES_ISSUE_CODES.DATES_NO_SUCH_CALENDAR_DATE`
+
+##### ~~not-a-number~~
+
+> `readonly` **not-a-number**: `"DATES_NOT_A_NUMBER"` = `DATES_ISSUE_CODES.DATES_NOT_A_NUMBER`
+
+##### ~~not-a-parts-object~~
+
+> `readonly` **not-a-parts-object**: `"DATES_NOT_A_PARTS_OBJECT"` = `DATES_ISSUE_CODES.DATES_NOT_A_PARTS_OBJECT`
+
+##### ~~not-an-integer~~
+
+> `readonly` **not-an-integer**: `"DATES_NOT_AN_INTEGER"` = `DATES_ISSUE_CODES.DATES_NOT_AN_INTEGER`
+
+##### ~~not-finite~~
+
+> `readonly` **not-finite**: `"DATES_NOT_FINITE"` = `DATES_ISSUE_CODES.DATES_NOT_FINITE`
+
+##### ~~offset-without-time-of-day~~
+
+> `readonly` **offset-without-time-of-day**: `"DATES_OFFSET_WITHOUT_TIME_OF_DAY"` = `DATES_ISSUE_CODES.DATES_OFFSET_WITHOUT_TIME_OF_DAY`
+
+##### ~~out-of-range~~
+
+> `readonly` **out-of-range**: `"DATES_OUT_OF_RANGE"` = `DATES_ISSUE_CODES.DATES_OUT_OF_RANGE`
+
+##### ~~unreadable~~
+
+> `readonly` **unreadable**: `"DATES_UNREADABLE"` = `DATES_ISSUE_CODES.DATES_UNREADABLE`
+
+##### ~~year-not-four-digits~~
+
+> `readonly` **year-not-four-digits**: `"DATES_YEAR_NOT_FOUR_DIGITS"` = `DATES_ISSUE_CODES.DATES_YEAR_NOT_FOUR_DIGITS`
+
+#### Deprecated
+
+Compare against [DATES\_ISSUE\_CODES](#dates_issue_codes) instead. This table is removed in the next
+minor release.
+
+#### Example
+
+```ts
+import { DATES_LEGACY_ISSUE_CODES } from "@cosyte/dates";
+
+DATES_LEGACY_ISSUE_CODES["out-of-range"]; // => "DATES_OUT_OF_RANGE"
 ```
 
 ***

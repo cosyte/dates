@@ -61,16 +61,16 @@ precisionOf({ year: 1988, month: 5, day: 7, hour: 13 }); // => "hour"
 Where a value is wrong, the package says so and stops. Each repair it could make would turn a value
 that is visibly wrong into one that looks right and is not:
 
-- **No two-digit years.** `{ year: 88 }` is refused with `year-not-four-digits`. A century window
+- **No two-digit years.** `{ year: 88 }` is refused with `DATES_YEAR_NOT_FOUR_DIGITS`. A century window
   would make 88 into 1988 or 2088, and a date of birth in the wrong century is a different patient.
   There is no window and no setting that adds one.
 - **No rounding.** A `fraction` finer than one nanosecond, the finest value Temporal holds, is
-  refused with `finer-than-nanosecond` rather than rounded to fit. A rounded value is not what the
+  refused with `DATES_FINER_THAN_NANOSECOND` rather than rounded to fit. A rounded value is not what the
   sender sent.
 - **No calendar rollover.** `{ year: 2025, month: 2, day: 29 }` is refused with
-  `no-such-calendar-date`. It never becomes 1 March, which is what `new Date(2025, 1, 29)` gives.
+  `DATES_NO_SUCH_CALENDAR_DATE`. It never becomes 1 March, which is what `new Date(2025, 1, 29)` gives.
 - **No offset without a time.** An `offsetMinutes` on a value with no time of day is refused with
-  `offset-without-time-of-day` rather than dropped, since dropping it would lose something the
+  `DATES_OFFSET_WITHOUT_TIME_OF_DAY` rather than dropped, since dropping it would lose something the
   sender stated.
 
 Validation reports every fault at once, so a value with three problems is fixed in one pass. Each
