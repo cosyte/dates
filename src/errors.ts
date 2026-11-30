@@ -28,6 +28,8 @@ export const DATES_ERROR_CODES = {
   DATES_INSUFFICIENT_PRECISION: "DATES_INSUFFICIENT_PRECISION",
   /** {@link AmbiguousLocalTimeError}: the local time is skipped or repeated in the zone. */
   DATES_AMBIGUOUS_LOCAL_TIME: "DATES_AMBIGUOUS_LOCAL_TIME",
+  /** {@link ZoneOptionError}: the `timeZone` or `offsetMinutes` option cannot be used. */
+  DATES_INVALID_ZONE_OPTION: "DATES_INVALID_ZONE_OPTION",
 } as const;
 
 /** The code an error of this package carries, one of the {@link DATES_ERROR_CODES} values. */
@@ -144,5 +146,33 @@ export class AmbiguousLocalTimeError extends Error {
   constructor(message: string) {
     super(message);
     this.name = "AmbiguousLocalTimeError";
+  }
+}
+
+/**
+ * The zone options of a conversion cannot be used: a `timeZone` Temporal does not know, an
+ * `offsetMinutes` that is not a whole number from -1439 to 1439, or both options at once.
+ *
+ * It is the caller's own option that is refused, never the value being converted, so the
+ * conversion places nothing on the timeline rather than guessing which zone was meant.
+ *
+ * @example
+ * ```ts
+ * try {
+ *   toInstant({ year: 2026, month: 3, day: 9, hour: 8 }, { offsetMinutes: 1440 });
+ * } catch (error) {
+ *   if (error instanceof ZoneOptionError) error.code; // 'DATES_INVALID_ZONE_OPTION'
+ * }
+ * ```
+ */
+export class ZoneOptionError extends Error {
+  /** Always `DATES_INVALID_ZONE_OPTION`. */
+  readonly code: typeof DATES_ERROR_CODES.DATES_INVALID_ZONE_OPTION =
+    DATES_ERROR_CODES.DATES_INVALID_ZONE_OPTION;
+
+  /** @param message - Which option was refused, and what it must be. It names a `timeZone` only when it is short printable text. */
+  constructor(message: string) {
+    super(message);
+    this.name = "ZoneOptionError";
   }
 }

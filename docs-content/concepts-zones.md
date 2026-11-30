@@ -65,7 +65,7 @@ transitions, so it is never refused this way.
 
 A zone name from the IANA time zone database, such as `America/Chicago`, carries the place's
 daylight-saving rules. An abbreviation names no place: `CST` is used for more than one offset around
-the world, and Temporal does not know it, so the call throws a `RangeError`. A few abbreviations are
+the world, and Temporal does not know it, so the call throws a `ZoneOptionError`. A few abbreviations are
 accepted because they are also IANA names, and they do not behave alike. `EST` is UTC-05:00 all
 year. `CET` follows daylight-saving time, UTC+01:00 in January and UTC+02:00 in July:
 

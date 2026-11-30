@@ -5,6 +5,7 @@ import {
   DatePartsError,
   MissingZoneError,
   PrecisionError,
+  ZoneOptionError,
 } from "./errors.js";
 import { PRECISION_LADDER, type Precision, type ZoneOptions } from "./types.js";
 import { NANOSECONDS, OFFSET, frozenIssues, held, inspectParts } from "./validate.js";
@@ -354,7 +355,7 @@ function assertKnownTimeZone(timeZone: string): void {
     // A fixed epoch, so this probe never reads the host clock or the host zone.
     Temporal.Instant.fromEpochMilliseconds(0).toZonedDateTimeISO(timeZone);
   } catch {
-    throw new RangeError(
+    throw new ZoneOptionError(
       `unknown time zone ${shownZone(timeZone)}: supply an IANA identifier such as "America/New_York", or an offset such as "+05:30"`,
     );
   }
@@ -369,22 +370,10 @@ function isUsableOffset(offsetMinutes: number): boolean {
 
 function assertUsableOffset(offsetMinutes: number): void {
   if (!isUsableOffset(offsetMinutes)) {
-    throw new RangeError(
+    throw new ZoneOptionError(
       "offsetMinutes must be an integer in -1439 to 1439 (signed minutes from UTC)",
     );
   }
-}
-
-/**
- * An `offsetMinutes` option that was usable when it was checked and is not when
- * it is read again, which only an accessor that changes its answer can do,
- * spelled as a zone name the way it always has been: padded decimal text, which
- * Temporal then accepts or refuses as a zone.
- */
-function offsetAsZoneName(offsetMinutes: number): string {
-  const sign = offsetMinutes < 0 ? "-" : "+";
-  const absolute = Math.abs(offsetMinutes);
-  return `${sign}${String(Math.trunc(absolute / 60)).padStart(2, "0")}:${String(absolute % 60).padStart(2, "0")}`;
 }
 
 /**
@@ -400,16 +389,18 @@ function resolveTimeZone(parts: Checked, options: ZoneOptions | undefined): numb
   if (parts.offsetMinutes !== undefined) return parts.offsetMinutes;
 
   if (options?.timeZone !== undefined && options.offsetMinutes !== undefined) {
-    throw new TypeError(
+    throw new ZoneOptionError(
       "supply either timeZone or offsetMinutes, not both: two answers to one question is a guess waiting to happen",
     );
   }
 
   if (options?.offsetMinutes !== undefined) {
     assertUsableOffset(options.offsetMinutes);
-    // Read once more, as the zone has always been built from this third read.
+    // Read once more, as the zone has always been built from this third read. An accessor can
+    // answer differently on this read, so the answer used is checked again rather than trusted.
     const offsetMinutes = options.offsetMinutes;
-    return isUsableOffset(offsetMinutes) ? offsetMinutes : offsetAsZoneName(offsetMinutes);
+    assertUsableOffset(offsetMinutes);
+    return offsetMinutes;
   }
 
   if (options?.timeZone !== undefined) {
@@ -531,6 +522,7 @@ function placed(value: unknown, options: ZoneOptions | undefined): [Checked, num
  * @throws {PrecisionError} if the value states no time of day.
  * @throws {MissingZoneError} if nothing says which zone applies.
  * @throws {AmbiguousLocalTimeError} at a daylight-saving transition.
+ * @throws {ZoneOptionError} if `options` names an unknown zone, an unusable offset, or both.
  * @example
  * ```ts
  * const local = { year: 2026, month: 3, day: 9, hour: 8, minute: 5 };
@@ -549,6 +541,7 @@ export function toZonedDateTime(value: unknown, options?: ZoneOptions): Temporal
  * Same requirements as {@link toZonedDateTime}: a time of day, and a zone that
  * something states. Nothing is defaulted.
  *
+ * @throws {ZoneOptionError} if `options` names an unknown zone, an unusable offset, or both.
  * @example
  * ```ts
  * const local = { year: 2026, month: 3, day: 9, hour: 8, minute: 5 };

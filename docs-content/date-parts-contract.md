@@ -100,8 +100,8 @@ Both take the value and an optional [`ZoneOptions`](./api/README.md#zoneoptions)
 | the value has `offsetMinutes`                                                  | converts at that offset; the options are not applied |
 | no `offsetMinutes` on the value, and no option                                 | throws `MissingZoneError`                            |
 | no `offsetMinutes` on the value, and one option                                | converts in that zone or at that offset              |
-| both options passed, for a value with no `offsetMinutes`                       | throws `TypeError`                                   |
-| a `timeZone` Temporal does not know, or an `offsetMinutes` option out of range | throws `RangeError`                                  |
+| both options passed, for a value with no `offsetMinutes`                       | throws `ZoneOptionError`                             |
+| a `timeZone` Temporal does not know, or an `offsetMinutes` option out of range | throws `ZoneOptionError`                             |
 | the local time is skipped or repeated in the named zone                        | throws `AmbiguousLocalTimeError`                     |
 
 `toZonedDateTime()` returns a `Temporal.ZonedDateTime`; `toInstant()` returns its

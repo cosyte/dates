@@ -2,9 +2,11 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import {
   AmbiguousLocalTimeError,
+  DATES_ERROR_CODES,
   DatePartsError,
   MissingZoneError,
   PrecisionError,
+  ZoneOptionError,
   Temporal,
   precisionOf,
   toISO,
@@ -264,17 +266,38 @@ describe("an absolute instant needs a zone somebody stated", () => {
     }
   });
 
+  /** What a call threw, so a test can read its class and its code. */
+  function thrownBy(run: () => unknown): unknown {
+    try {
+      run();
+    } catch (error) {
+      return error;
+    }
+    throw new Error("expected the call to throw");
+  }
+
+  /** The zone options a refusal is about, with the code it carries and no native class. */
+  function expectZoneOptionError(run: () => unknown): void {
+    const error = thrownBy(run);
+    expect(error).toBeInstanceOf(ZoneOptionError);
+    expect(error).not.toBeInstanceOf(RangeError);
+    expect(error).not.toBeInstanceOf(TypeError);
+    expect((error as ZoneOptionError).code).toBe(DATES_ERROR_CODES.DATES_INVALID_ZONE_OPTION);
+    expect((error as ZoneOptionError).name).toBe("ZoneOptionError");
+  }
+
   it("refuses an unknown time zone identifier", () => {
-    expect(() => toInstant(noOffset, { timeZone: "Mars/Olympus_Mons" })).toThrow(RangeError);
+    expectZoneOptionError(() => toInstant(noOffset, { timeZone: "Mars/Olympus_Mons" }));
+    expectZoneOptionError(() => toZonedDateTime(noOffset, { timeZone: "Mars/Olympus_Mons" }));
   });
 
   it("refuses two answers to the zone question", () => {
-    expect(() => toInstant(noOffset, { timeZone: "UTC", offsetMinutes: 0 })).toThrow(TypeError);
+    expectZoneOptionError(() => toInstant(noOffset, { timeZone: "UTC", offsetMinutes: 0 }));
   });
 
   it("refuses an offsetMinutes option that is not a whole number of minutes within a day", () => {
     for (const offsetMinutes of [1.5, 1440, -1440, Number.NaN]) {
-      expect(() => toInstant(noOffset, { offsetMinutes })).toThrow(RangeError);
+      expectZoneOptionError(() => toInstant(noOffset, { offsetMinutes }));
     }
     expect(toInstant(noOffset, { offsetMinutes: 1439 })).toBeInstanceOf(Temporal.Instant);
   });
@@ -537,9 +560,9 @@ describe("an offset option read again after it was checked", () => {
   }
   const local = { year: 2026, month: 3, day: 9, hour: 8, minute: 5 };
 
-  it.each([1.5, -90.5])("uses the later answer %d as written, which Temporal refuses", (late) => {
-    expect(() => toInstant(local, changing(late))).toThrow(RangeError);
-    expect(() => toInstant(local, changing(late))).not.toThrow("offsetMinutes must be");
+  it.each([1.5, -90.5])("refuses the later answer %d with the offset refusal", (late) => {
+    expect(() => toInstant(local, changing(late))).toThrow(ZoneOptionError);
+    expect(() => toInstant(local, changing(late))).toThrow("offsetMinutes must be");
   });
 
   it("uses a later answer that is itself a usable offset", () => {

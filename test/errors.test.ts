@@ -15,6 +15,7 @@ import {
   toInstant,
   toISO,
   toTemporal,
+  ZoneOptionError,
 } from "../src/index.js";
 
 /** What `run` threw, or `undefined` when it returned. */
@@ -36,6 +37,7 @@ describe("the error codes", () => {
         "DATES_AMBIGUOUS_LOCAL_TIME",
         "DATES_INSUFFICIENT_PRECISION",
         "DATES_INVALID_PARTS",
+        "DATES_INVALID_ZONE_OPTION",
         "DATES_MISSING_ZONE",
       ]
     `);
@@ -47,6 +49,7 @@ describe("the error codes", () => {
     expect(new MissingZoneError("").code).toBe("DATES_MISSING_ZONE");
     expect(new PrecisionError("", "year").code).toBe("DATES_INSUFFICIENT_PRECISION");
     expect(new AmbiguousLocalTimeError("").code).toBe("DATES_AMBIGUOUS_LOCAL_TIME");
+    expect(new ZoneOptionError("").code).toBe("DATES_INVALID_ZONE_OPTION");
   });
 
   it("reach a caller on what each conversion throws", () => {
@@ -75,5 +78,30 @@ describe("the error codes", () => {
     expect((repeated as AmbiguousLocalTimeError).code).toBe(
       DATES_ERROR_CODES.DATES_AMBIGUOUS_LOCAL_TIME,
     );
+
+    const local = { year: 2026, month: 3, day: 9, hour: 8 };
+    for (const options of [
+      { timeZone: "Mars/Olympus_Mons" },
+      { offsetMinutes: 1440 },
+      { timeZone: "UTC", offsetMinutes: 0 },
+    ]) {
+      const refused = thrownBy(() => toInstant(local, options));
+      expect(refused).toBeInstanceOf(ZoneOptionError);
+      expect((refused as ZoneOptionError).code).toBe(DATES_ERROR_CODES.DATES_INVALID_ZONE_OPTION);
+    }
+  });
+
+  it("are the only errors a conversion throws: no native RangeError or TypeError reaches a caller", () => {
+    const local = { year: 2026, month: 3, day: 9, hour: 8 };
+    for (const options of [
+      { timeZone: "Mars/Olympus_Mons" },
+      { offsetMinutes: 1.5 },
+      { timeZone: "UTC", offsetMinutes: 0 },
+    ]) {
+      const refused = thrownBy(() => toInstant(local, options));
+      expect(refused).not.toBeInstanceOf(RangeError);
+      expect(refused).not.toBeInstanceOf(TypeError);
+      expect(refused).toHaveProperty("code");
+    }
   });
 });

@@ -361,12 +361,12 @@ describe("the errors and issue codes page", () => {
     expect([...listed].sort()).toEqual(issueCodes().sort());
   });
 
-  it("lists every exported error class, and the two built-ins, each with a heading", () => {
+  it("lists every exported error class, each with a heading", () => {
     const exported = Object.entries(api)
       .filter(([, value]) => typeof value === "function" && value.prototype instanceof Error)
       .map(([name]) => name);
-    expect(exported).toHaveLength(4);
-    const expected = [...exported, "RangeError", "TypeError"].sort();
+    expect(exported).toHaveLength(5);
+    const expected = [...exported].sort();
     const listed = tableAfter(text, "## Errors").map((row) => code(row[0]));
     expect([...listed].sort()).toEqual(expected);
     const headed = [...text.matchAll(/^### `([A-Za-z]+)`$/gm)].map((m) => m[1]);
