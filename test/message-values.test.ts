@@ -18,6 +18,7 @@ import {
   toInstant,
   toISO,
   validateParts,
+  ZoneOptionError,
   type IssueCode,
 } from "../src/index.js";
 
@@ -207,7 +208,7 @@ describe("no message quotes a value it was handed", () => {
       } catch (error) {
         thrown = error;
       }
-      expect(thrown).toBeInstanceOf(RangeError);
+      expect(thrown).toBeInstanceOf(ZoneOptionError);
       return (thrown as Error).message;
     };
 
