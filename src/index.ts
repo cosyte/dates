@@ -22,7 +22,7 @@
  * const installed = VERSION; // "0.1.6", for example
  * ```
  */
-export const VERSION: string = "0.2.0";
+export const VERSION: string = "0.2.1";
 
 export { DATES_ISSUE_CODES, DATES_LEGACY_ISSUE_CODES, PRECISION_LADDER } from "./types.js";
 export type {
