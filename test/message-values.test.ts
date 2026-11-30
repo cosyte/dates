@@ -196,6 +196,58 @@ describe("no message quotes a value it was handed", () => {
     expect((thrown as Error).message).not.toContain("4567");
   });
 
+  describe("an unknown timeZone option", () => {
+    const local = { year: 1987, month: 6, day: 4, hour: 8 };
+    const refusal = (timeZone: unknown): string => {
+      // A caller without types can pass anything, so the option is handed over as it is.
+      const options = { timeZone: timeZone as string };
+      let thrown: unknown;
+      try {
+        toInstant(local, options);
+      } catch (error) {
+        thrown = error;
+      }
+      expect(thrown).toBeInstanceOf(RangeError);
+      return (thrown as Error).message;
+    };
+
+    it("is named when it is printable text of at most 64 characters", () => {
+      const longest = `Mars/${"Q".repeat(59)}`;
+      expect(longest).toHaveLength(64);
+      expect(refusal(longest)).toContain(JSON.stringify(longest));
+      expect(refusal("America/Chicago ")).toContain('"America/Chicago "');
+      expect(refusal("")).toContain('unknown time zone ""');
+    });
+
+    it("is withheld whole when it is longer than 64 characters", () => {
+      const tooLong = `Mars/${"Q".repeat(60)}`;
+      expect(tooLong).toHaveLength(65);
+      const message = refusal(tooLong);
+      expect(message).not.toContain("QQQQ");
+      expect(message).toContain("unknown time zone (not shown");
+      const huge = refusal(`Mars/${"Q".repeat(100_000)}`);
+      expect(huge).toBe(message);
+      expect(huge.length).toBeLessThan(300);
+    });
+
+    it("is withheld whole when it holds a character outside printable ASCII", () => {
+      for (const timeZone of ["Mars/Québec", "Mars/Q\nQ", "Mars/Q\u007fQ"]) {
+        const message = refusal(timeZone);
+        expect(message).not.toContain("Mars");
+        expect(message).toContain("unknown time zone (not shown");
+      }
+    });
+
+    it("is withheld when it is not a string", () => {
+      for (const timeZone of [19870604, null, true, { zone: "Mars/Qwerty" }]) {
+        const message = refusal(timeZone);
+        for (const planted of ["19870604", "null", "true", "Qwerty"])
+          expect(message).not.toContain(planted);
+        expect(message).toContain("unknown time zone (not shown");
+      }
+    });
+  });
+
   it("a text component reaches its code with no part of the text in any diagnostic", () => {
     assertNoDiagnosticPhiLeak({
       slots: [

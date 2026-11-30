@@ -332,6 +332,22 @@ const knownZones = new Set<string>();
 /** The most zone names {@link knownZones} holds before it starts again. */
 const KNOWN_ZONES_LIMIT = 512;
 
+/** The longest `timeZone` option a refusal names. */
+const SHOWN_ZONE_LIMIT = 64;
+
+/**
+ * The `timeZone` option as a refusal may name it: quoted when it is printable text of at most
+ * {@link SHOWN_ZONE_LIMIT} characters, and otherwise withheld whole, never cut.
+ */
+function shownZone(timeZone: unknown): string {
+  return typeof timeZone === "string" &&
+    timeZone.length <= SHOWN_ZONE_LIMIT &&
+    // Printable ASCII only, so a named zone cannot carry a line break or a control into a log.
+    /^[\x20-\x7e]*$/.test(timeZone)
+    ? JSON.stringify(timeZone)
+    : `(not shown: it is not printable text of at most ${String(SHOWN_ZONE_LIMIT)} characters)`;
+}
+
 function assertKnownTimeZone(timeZone: string): void {
   if (knownZones.has(timeZone)) return;
   try {
@@ -339,7 +355,7 @@ function assertKnownTimeZone(timeZone: string): void {
     Temporal.Instant.fromEpochMilliseconds(0).toZonedDateTimeISO(timeZone);
   } catch {
     throw new RangeError(
-      `unknown time zone ${JSON.stringify(timeZone)}: supply an IANA identifier such as "America/New_York", or an offset such as "+05:30"`,
+      `unknown time zone ${shownZone(timeZone)}: supply an IANA identifier such as "America/New_York", or an offset such as "+05:30"`,
     );
   }
   if (typeof timeZone !== "string") return;
