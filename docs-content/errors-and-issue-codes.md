@@ -59,6 +59,11 @@ time names both candidate offsets. It never names the local time. See [`Ambiguou
 For a value with no `offsetMinutes`: the `timeZone` option is not an identifier Temporal knows, or
 the `offsetMinutes` option is not a whole number from -1439 to 1439.
 
+An unknown `timeZone` is named in the message when it is printable ASCII text of at most 64
+characters. Anything else (a longer string, a line break or other control character, a character
+outside ASCII, or a value that is not a string) is withheld whole, never cut. An out-of-range
+`offsetMinutes` is never named.
+
 ### `TypeError`
 
 Both the `timeZone` and the `offsetMinutes` options were passed for a value with no
