@@ -43,6 +43,7 @@ export {
   DatePartsError,
   MissingZoneError,
   PrecisionError,
+  ZoneOptionError,
 } from "./errors.js";
 export type { DatesErrorCode } from "./errors.js";
 

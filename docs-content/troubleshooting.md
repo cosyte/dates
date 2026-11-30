@@ -56,16 +56,16 @@ sender meant and pass it as `{ offsetMinutes }`; see
 [Settle a daylight-saving refusal](./get-an-instant.md#settle-a-daylight-saving-refusal) and
 [`AmbiguousLocalTimeError`](./errors-and-issue-codes.md#ambiguouslocaltimeerror).
 
-## `RangeError` or `TypeError` from a conversion
+## `ZoneOptionError` from a conversion
 
-- `RangeError: unknown time zone`: the `timeZone` is not an identifier Temporal knows, often an
+- `unknown time zone`: the `timeZone` is not an identifier Temporal knows, often an
   abbreviation such as `CST`. Use a zone name such as `America/Chicago`, or a numeric offset.
-- `RangeError: offsetMinutes must be an integer`: the `offsetMinutes` option is not a whole number
+- `offsetMinutes must be an integer`: the `offsetMinutes` option is not a whole number
   from -1439 to 1439. It is in minutes: UTC-05:00 is `-300`, not `-5`.
-- `TypeError`: both `timeZone` and `offsetMinutes` were passed. Pass one.
+- `supply either timeZone or offsetMinutes`: both were passed. Pass one.
 
-See [`RangeError`](./errors-and-issue-codes.md#rangeerror) and
-[`TypeError`](./errors-and-issue-codes.md#typeerror).
+Each carries the code `DATES_INVALID_ZONE_OPTION`; the message says which case it is. See
+[`ZoneOptionError`](./errors-and-issue-codes.md#zoneoptionerror).
 
 ## `DatePartsError`, or an invalid result
 

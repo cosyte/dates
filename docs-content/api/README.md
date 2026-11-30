@@ -226,6 +226,60 @@ Always `DATES_INSUFFICIENT_PRECISION`.
 
 The precision the value actually has.
 
+***
+
+### ZoneOptionError
+
+The zone options of a conversion cannot be used: a `timeZone` Temporal does not know, an
+`offsetMinutes` that is not a whole number from -1439 to 1439, or both options at once.
+
+It is the caller's own option that is refused, never the value being converted, so the
+conversion places nothing on the timeline rather than guessing which zone was meant.
+
+#### Example
+
+```ts
+try {
+  toInstant({ year: 2026, month: 3, day: 9, hour: 8 }, { offsetMinutes: 1440 });
+} catch (error) {
+  if (error instanceof ZoneOptionError) error.code; // 'DATES_INVALID_ZONE_OPTION'
+}
+```
+
+#### Extends
+
+- `Error`
+
+#### Constructors
+
+##### Constructor
+
+> **new ZoneOptionError**(`message`): [`ZoneOptionError`](#zoneoptionerror)
+
+###### Parameters
+
+###### message
+
+`string`
+
+Which option was refused, and what it must be. It names a `timeZone` only when it is short printable text.
+
+###### Returns
+
+[`ZoneOptionError`](#zoneoptionerror)
+
+###### Overrides
+
+`Error.constructor`
+
+#### Properties
+
+##### code
+
+> `readonly` **code**: `"DATES_INVALID_ZONE_OPTION"` = `DATES_ERROR_CODES.DATES_INVALID_ZONE_OPTION`
+
+Always `DATES_INVALID_ZONE_OPTION`.
+
 ## Interfaces
 
 ### DateParts
@@ -468,6 +522,12 @@ grow in any release, so keep a default branch.
 > `readonly` **DATES\_INVALID\_PARTS**: `"DATES_INVALID_PARTS"` = `"DATES_INVALID_PARTS"`
 
 [DatePartsError](#datepartserror): the value does not satisfy the date-parts contract.
+
+##### DATES\_INVALID\_ZONE\_OPTION
+
+> `readonly` **DATES\_INVALID\_ZONE\_OPTION**: `"DATES_INVALID_ZONE_OPTION"` = `"DATES_INVALID_ZONE_OPTION"`
+
+[ZoneOptionError](#zoneoptionerror): the `timeZone` or `offsetMinutes` option cannot be used.
 
 ##### DATES\_MISSING\_ZONE
 
@@ -774,6 +834,10 @@ something states. Nothing is defaulted.
 
 `Instant`
 
+#### Throws
+
+if `options` names an unknown zone, an unusable offset, or both.
+
 #### Example
 
 ```ts
@@ -922,6 +986,10 @@ if nothing says which zone applies.
 #### Throws
 
 at a daylight-saving transition.
+
+#### Throws
+
+if `options` names an unknown zone, an unusable offset, or both.
 
 #### Example
 

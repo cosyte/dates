@@ -40,8 +40,8 @@ toZonedDateTime(local, { timeZone: "America/New_York" }).toString(); // => "2026
 `toZonedDateTime()` returns a `Temporal.ZonedDateTime` that keeps the zone; `toInstant()` returns a
 `Temporal.Instant`. Both take the same arguments and refuse in the same cases.
 
-Pass one of the two options, not both: both together throw a `TypeError`. An `offsetMinutes` option
-must be a whole number from -1439 to 1439, or the call throws a `RangeError`.
+Pass one of the two options, not both: both together throw a `ZoneOptionError`. An `offsetMinutes`
+option must be a whole number from -1439 to 1439, or the call throws a `ZoneOptionError` too.
 
 ## Know that a stated offset wins
 
@@ -78,7 +78,7 @@ try {
 } catch (error) {
   refused = error instanceof Error ? error.name : "";
 }
-refused; // => "RangeError"
+refused; // => "ZoneOptionError"
 ```
 
 `EST` is always UTC-05:00, even in July, when New York is on UTC-04:00. Use the zone name for a

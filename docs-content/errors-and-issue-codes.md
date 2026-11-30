@@ -13,8 +13,8 @@ returned in place of a refusal. [Troubleshooting](./troubleshooting.md) says wha
 
 ## Errors
 
-The four named classes are exported and extend `Error`, so `instanceof` works on each. The other two
-are the JavaScript built-ins.
+The five classes are exported and extend `Error`, so `instanceof` works on each. Nothing in the
+package throws a JavaScript built-in such as `RangeError` or `TypeError`.
 
 | Error                     | Thrown by                                              | `code`                         | Carries     |
 | ------------------------- | ------------------------------------------------------ | ------------------------------ | ----------- |
@@ -22,10 +22,9 @@ are the JavaScript built-ins.
 | `PrecisionError`          | `toTemporal`, `toZonedDateTime`, `toInstant`           | `DATES_INSUFFICIENT_PRECISION` | `precision` |
 | `MissingZoneError`        | `toZonedDateTime`, `toInstant`                         | `DATES_MISSING_ZONE`           | the message |
 | `AmbiguousLocalTimeError` | `toZonedDateTime`, `toInstant`                         | `DATES_AMBIGUOUS_LOCAL_TIME`   | the message |
-| `RangeError`              | `toZonedDateTime`, `toInstant`                         | none                           | the message |
-| `TypeError`               | `toZonedDateTime`, `toInstant`                         | none                           | the message |
+| `ZoneOptionError`         | `toZonedDateTime`, `toInstant`                         | `DATES_INVALID_ZONE_OPTION`    | the message |
 
-Each of the four named classes carries a `code` from `DATES_ERROR_CODES`, where each key equals its
+Each of the five classes carries a `code` from `DATES_ERROR_CODES`, where each key equals its
 value, so a caller can branch on `code` where an error has lost its class (after crossing a worker
 or a serializer, for example). The set may grow in any release, so keep a default branch.
 
@@ -54,20 +53,16 @@ The local time does not exist in the named zone, because a daylight-saving trans
 exists twice, because one repeats it. The message names the zone, says which, and for a repeated
 time names both candidate offsets. It never names the local time. See [`AmbiguousLocalTimeError`](./api/README.md#ambiguouslocaltimeerror).
 
-### `RangeError`
+### `ZoneOptionError`
 
-For a value with no `offsetMinutes`: the `timeZone` option is not an identifier Temporal knows, or
-the `offsetMinutes` option is not a whole number from -1439 to 1439.
+For a value with no `offsetMinutes`: the `timeZone` option is not an identifier Temporal knows, the
+`offsetMinutes` option is not a whole number from -1439 to 1439, or both options were passed. See
+[`ZoneOptionError`](./api/README.md#zoneoptionerror).
 
 An unknown `timeZone` is named in the message when it is printable ASCII text of at most 64
 characters. Anything else (a longer string, a line break or other control character, a character
 outside ASCII, or a value that is not a string) is withheld whole, never cut. An out-of-range
 `offsetMinutes` is never named.
-
-### `TypeError`
-
-Both the `timeZone` and the `offsetMinutes` options were passed for a value with no
-`offsetMinutes`.
 
 ## Issue codes
 
