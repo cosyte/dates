@@ -1,8 +1,6 @@
 import { configDefaults, type ViteUserConfig } from "vitest/config";
 
-import shared from "./vitest.config.js";
-
-const config = shared as ViteUserConfig;
+import config from "./vitest.config.js";
 
 /**
  * The Vitest run StrykerJS uses for mutation testing (`stryker.config.mjs`): the suite of
