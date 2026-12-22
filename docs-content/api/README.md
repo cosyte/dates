@@ -836,7 +836,7 @@ something states. Nothing is defaulted.
 
 #### Throws
 
-if `options` names an unknown zone, an unusable offset, or both.
+`ZoneOptionError` if `options` names an unknown zone, an unusable offset, or both.
 
 #### Example
 
@@ -882,7 +882,7 @@ toISO({ year: 2026, month: 3, day: 9, hour: 8, minute: 5, offsetMinutes: -300 })
 
 #### Throws
 
-if the value does not satisfy the contract.
+`DatePartsError` if the value does not satisfy the contract.
 
 ***
 
@@ -930,11 +930,11 @@ toTemporal({ year: 2026, month: 3, day: 9, hour: 8, minute: 5 }).toString();
 
 #### Throws
 
-if the value does not satisfy the contract.
+`DatePartsError` if the value does not satisfy the contract.
 
 #### Throws
 
-for a year-only value.
+`PrecisionError` for a year-only value.
 
 ***
 
@@ -973,23 +973,23 @@ one of the two candidates, because a silent pick shifts the value by an hour.
 
 #### Throws
 
-if the value does not satisfy the contract.
+`DatePartsError` if the value does not satisfy the contract.
 
 #### Throws
 
-if the value states no time of day.
+`PrecisionError` if the value states no time of day.
 
 #### Throws
 
-if nothing says which zone applies.
+`MissingZoneError` if nothing says which zone applies.
 
 #### Throws
 
-at a daylight-saving transition.
+`AmbiguousLocalTimeError` at a daylight-saving transition.
 
 #### Throws
 
-if `options` names an unknown zone, an unusable offset, or both.
+`ZoneOptionError` if `options` names an unknown zone, an unusable offset, or both.
 
 #### Example
 
